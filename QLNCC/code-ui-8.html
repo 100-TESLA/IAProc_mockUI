@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Quản lý Hồ sơ Nhà cung cấp</title>
+  <style>
+    :root {
+      --color-primary: #004AC6;
+      --color-primary-hover: #003899;
+      --color-bg-surface: #FFFFFF;
+      --color-bg-subtle: #F9FAFB;
+      --color-ink: #111827;
+      --color-ink-muted: #374151;
+      --color-border: #D1D5DB;
+      --color-error: #DC2626;
+      --color-sidebar-hover: #1F2937;
+      --sidebar-width: 230px;
+      --header-height: 56px;
+      --radius: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--color-ink);
+      background: var(--color-bg-surface);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-ink);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* KHUNG LAYOUT 2 CỘT */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--color-ink);
+      color: var(--color-bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--color-ink);
+      user-select: none;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      height: var(--header-height);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+    }
+
+    .nav-item,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      color: var(--color-border);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item:focus-visible,
+    .nav-accordion-btn:hover,
+    .nav-accordion-btn:focus-visible {
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .nav-accordion-btn.is-open {
+      color: var(--color-bg-surface);
+      font-weight: 600;
+    }
+
+    .accordion-chevron {
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-accordion-btn[aria-expanded="false"] .accordion-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .nav-submenu {
+      display: flex;
+      flex-direction: column;
+      background: #0B1120;
+      border-top: 1px solid #1F2937;
+      border-bottom: 1px solid #1F2937;
+    }
+
+    .nav-subitem {
+      display: block;
+      padding: 9px 16px 9px 28px;
+      color: #CBD5E1;
+      background: transparent;
+      text-decoration: none;
+      font-size: 13px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-subitem:hover,
+    .nav-subitem:focus-visible {
+      background: #1E293B;
+      color: #FFFFFF;
+      border-left-color: #60A5FA;
+    }
+
+    .nav-subitem.is-active {
+      border-left-color: #3B82F6;
+      background: #132B52;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-ink-muted);
+      text-align: center;
+      font-size: 12px;
+      color: var(--color-border);
+      flex-shrink: 0;
+    }
+
+    /* VÙNG NỘI DUNG CHÍNH */
+    .main-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--color-bg-surface);
+    }
+
+    /* TOP HEADER */
+    .top-header {
+      height: var(--header-height);
+      min-height: var(--header-height);
+      padding: 0 20px;
+      background: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb strong {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .header-controls label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .role-select {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* NÚT BẤM */
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-ink);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-outline-primary {
+      background: var(--color-bg-surface);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    /* THANH LỌC 1 HÀNG NGANG */
+    .filter-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      /* background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border); */
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .filter-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 125px;
+      flex: 1;
+    }
+
+    .filter-col.is-search {
+      flex: 1.7;
+      min-width: 190px;
+    }
+
+    .filter-col label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-input,
+    .form-select {
+      height: 32px;
+    }
+
+    .form-textarea {
+      padding: 8px;
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .form-input:disabled,
+    .form-select:disabled,
+    .form-textarea:disabled {
+      background: var(--color-bg-subtle);
+      color: var(--color-ink-muted);
+      cursor: not-allowed;
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* BẢNG DỮ LIỆU 8 CỘT */
+    .table-wrap {
+      width: 100%;
+      flex: 1;
+      min-height: 240px;
+      max-height: calc(100vh - 280px);
+      overflow: auto;
+      border: 3px solid var(--color-border);
+      background: var(--color-bg-surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      min-width: 1020px;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      text-align: left;
+      padding: 10px 10px;
+      border-right: 1px solid var(--color-primary-hover);
+      border-bottom: 1px solid var(--color-primary-hover);
+    }
+
+    .data-table thead th:last-child {
+      border-right: none;
+    }
+
+    .data-table thead th.col-actions,
+    .data-table tbody td.col-actions {
+      text-align: center;
+    }
+
+    .data-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--color-border);
+      border-right: 1px solid var(--color-border);
+      vertical-align: top;
+      font-size: 13px;
+      color: var(--color-ink);
+      word-wrap: break-word;
+    }
+
+    .data-table tbody td:last-child {
+      border-right: none;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: var(--color-bg-subtle);
+    }
+
+    .code-cell {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .supplier-name {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .supplier-source {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--color-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-strong {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .text-muted {
+      color: var(--color-ink-muted);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* CỘT THAO TÁC ICON ĐỘC LẬP */
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-ink);
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-bg-surface);
+    }
+
+    .icon-btn.is-primary {
+      color: var(--color-primary);
+    }
+
+    .icon-btn.is-primary:hover {
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+      border-color: var(--color-primary);
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--color-ink-muted);
+      background: var(--color-bg-surface);
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    /* KHUNG CHAT TRỢ LÝ AI (SLIDE-OVER PHẢI) */
+    .ai-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 380px;
+      max-width: 100vw;
+      background: var(--color-bg-surface);
+      border-left: 1px solid var(--color-ink);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ai-header {
+      height: var(--header-height);
+      min-height: var(--header-height);
+      padding: 0 16px;
+      background: var(--color-ink);
+      color: var(--color-bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-ink);
+    }
+
+    .ai-header-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-bg-surface);
+    }
+
+    .ai-close-btn {
+      height: 28px;
+      padding: 0 10px;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-bg-surface);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ai-close-btn:hover {
+      background: var(--color-sidebar-hover);
+    }
+
+    .ai-quick-bar {
+      padding: 10px 12px;
+      background: var(--color-bg-subtle);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ai-quick-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .ai-quick-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ai-quick-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-subtle);
+    }
+
+    .ai-feed {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--color-bg-surface);
+    }
+
+    .ai-msg {
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      max-width: 92%;
+    }
+
+    .ai-msg.is-user {
+      align-self: flex-end;
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .ai-msg.is-bot {
+      align-self: flex-start;
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      border: 1px solid var(--color-border);
+    }
+
+    .ai-msg-meta {
+      font-size: 11px;
+      margin-bottom: 4px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .ai-composer {
+      padding: 12px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-attach-info {
+      font-size: 12px;
+      color: var(--color-ink);
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* HỘP THOẠI MODAL BOX */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 820px;
+      max-height: calc(100vh - 32px);
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-box.is-compact {
+      max-width: 480px;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* BỐ CỤC FORM 2 CỘT TRONG MODAL */
+    .form-notice {
+      padding: 10px 12px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      font-size: 12px;
+    }
+
+    .form-notice.is-error {
+      border-color: var(--color-error);
+      color: var(--color-error);
+      font-weight: 600;
+    }
+
+    .req {
+      color: var(--color-error);
+      font-weight: 700;
+    }
+
+    .form-section-title {
+      margin: 4px 0 0 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .inline-input-group {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .inline-input-group .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ocr-result-text {
+      font-size: 12px;
+      margin-top: 2px;
+      color: var(--color-ink);
+    }
+
+    .ocr-result-text.is-valid {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .ocr-result-text.is-warning {
+      font-weight: 600;
+      color: var(--color-error);
+      border-left: 3px solid var(--color-error);
+      padding-left: 8px;
+    }
+
+    /* VÙNG KÉO THẢ CHỨNG TỪ ĐKKD */
+    .upload-zone {
+      border: 1px dashed var(--color-ink);
+      background: var(--color-bg-subtle);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .upload-zone.is-dragover {
+      border-style: solid;
+      border-color: var(--color-primary);
+      background: var(--color-bg-surface);
+    }
+
+    .file-attached-bar {
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-preview-box {
+      border: 1px solid var(--color-ink);
+      background: var(--color-bg-subtle);
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* DROPDOWN MENU THAO TÁC TRÊN DÒNG */
+    .row-action-menu {
+      position: fixed;
+      z-index: 80;
+      min-width: 168px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .row-action-item {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: var(--color-ink);
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .row-action-item:hover,
+    .row-action-item:focus-visible {
+      background: var(--color-bg-subtle);
+      color: var(--color-primary);
+    }
+
+    .row-action-item.is-primary {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .row-action-item.is-danger {
+      color: var(--color-error);
+      font-weight: 600;
+    }
+
+    .row-action-item.is-danger:hover,
+    .row-action-item.is-danger:focus-visible {
+      background: var(--color-bg-subtle);
+      color: var(--color-error);
+    }
+
+    .row-action-divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 4px 0;
+    }
+
+    /* TOAST THÔNG BÁO */
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 10px 14px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      border-left: 4px solid var(--color-primary);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 380px;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">IAProc</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item" href="#">Tổng quan</a>
+
+          <div class="nav-group">
+            <button type="button" id="supplierAccordionBtn" class="nav-accordion-btn is-open" aria-expanded="true"
+              aria-controls="supplierAccordionMenu">
+              <span>Quản lý Nhà cung cấp</span>
+              <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"
+                stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+            <div id="supplierAccordionMenu" class="nav-submenu">
+              <a class="nav-subitem" href="code-ui-7.html">Loại nhà cung cấp</a>
+              <a class="nav-subitem is-active" href="code-ui-8.html" aria-current="page">Hồ sơ nhà cung cấp</a>
+              <a class="nav-subitem" href="code-ui-9.html">Xét duyệt hồ sơ NCC</a>
+              <a class="nav-subitem" href="code-ui-10.html">Đánh giá &amp; Xếp hạng NCC</a>
+            </div>
+          </div>
+
+          <a class="nav-item" href="#">Danh mục hàng hóa</a>
+          <a class="nav-item" href="#">Kế hoạch mua sắm</a>
+          <a class="nav-item" href="#">Quá trình mua sắm</a>
+          <a class="nav-item" href="#">Thanh toán &amp; Tạm ứng</a>
+        </nav>
+      </div>
+      <!-- <div class="sidebar-footer">IAProc v1.0</div> -->
+    </aside>
+
+    <!-- VÙNG LÀM VIỆC CHÍNH -->
+    <div class="main-container">
+      <header class="top-header">
+        <div class="breadcrumb">
+          Quản lý Nhà cung cấp / <strong>Hồ sơ nhà cung cấp</strong>
+        </div>
+        <div class="header-controls">
+          <label for="roleSelector">Vai trò demo:</label>
+          <select id="roleSelector" class="role-select">
+            <option value="Bộ phận Tài chính" selected>Bộ phận Tài chính</option>
+            <option value="Bộ phận Mua sắm">Bộ phận Mua sắm</option>
+            <option value="Cấp phê duyệt">Cấp phê duyệt</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="page-head">
+          <div class="page-title-group">
+            <h1 class="page-title">Danh sách Hồ sơ Nhà cung cấp (<span id="totalCount">0</span>)</h1>
+            <div id="roleHint" class="page-subtitle"></div>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btnToggleAI" class="btn btn-outline-primary">Trợ lý AI IAProc</button>
+            <button type="button" id="btnCreateSupplier" class="btn btn-primary">Tạo mới hồ sơ</button>
+          </div>
+        </div>
+
+        <!-- THANH LỌC 1 HÀNG -->
+        <section class="filter-bar" aria-label="Bộ lọc hồ sơ nhà cung cấp">
+          <div class="filter-col is-search">
+            <label for="searchInput">Tìm kiếm</label>
+            <input type="text" id="searchInput" class="form-input" placeholder="Mã NCC, tên NCC, MST..." />
+          </div>
+          <div class="filter-col">
+            <label for="categoryFilter">Loại NCC</label>
+            <select id="categoryFilter" class="form-select">
+              <option value="ALL">Tất cả</option>
+            </select>
+          </div>
+          <div class="filter-col">
+            <label for="sourceFilter">Nguồn tạo</label>
+            <select id="sourceFilter" class="form-select">
+              <option value="ALL">Tất cả</option>
+              <option value="INTERNAL">INTERNAL</option>
+              <option value="PORTAL">PORTAL</option>
+            </select>
+          </div>
+          <div class="filter-col">
+            <label for="activityFilter">Trạng thái hoạt động</label>
+            <select id="activityFilter" class="form-select">
+              <option value="ALL">Tất cả</option>
+              <option value="Đang hoạt động">Đang hoạt động</option>
+              <option value="Chưa kích hoạt">Chưa kích hoạt</option>
+              <option value="Khóa">Khóa</option>
+            </select>
+          </div>
+          <div class="filter-col">
+            <label for="approvalFilter">Tình trạng duyệt</label>
+            <select id="approvalFilter" class="form-select">
+              <option value="ALL">Tất cả</option>
+              <option value="Chưa gửi duyệt">Chưa gửi duyệt</option>
+              <option value="Chờ xét duyệt">Chờ xét duyệt</option>
+              <option value="Đã xét duyệt">Đã xét duyệt</option>
+              <option value="Bị từ chối">Bị từ chối</option>
+            </select>
+          </div>
+          <div class="filter-col">
+            <label for="rankFilter">Hạng</label>
+            <select id="rankFilter" class="form-select">
+              <option value="ALL">Tất cả</option>
+              <option value="Hạng A">Hạng A</option>
+              <option value="Hạng B">Hạng B</option>
+              <option value="Hạng C">Hạng C</option>
+              <option value="Chưa xếp hạng">Chưa xếp hạng</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="button" id="btnFilter" class="btn btn-primary">Lọc</button>
+            <button type="button" id="btnReset" class="btn">Đặt lại</button>
+          </div>
+        </section>
+
+        <!-- BẢNG DỮ LIỆU ĐÚNG 8 CỘT -->
+        <div class="table-wrap" id="supplierTableWrap">
+          <table class="data-table" id="supplierTable">
+            <thead>
+              <tr>
+                <th style="width: 11%;">Mã nhà cung cấp</th>
+                <th style="width: 24%;">Tên nhà cung cấp</th>
+                <th style="width: 12%;">Tên loại nhà cung cấp</th>
+                <th style="width: 10%;">Hạng (Điểm)</th>
+                <th style="width: 11%;">Trạng thái hoạt động</th>
+                <th style="width: 11%;">Tình trạng duyệt</th>
+                <th>Ghi chú</th>
+                <th class="col-actions" style="width: 72px;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="supplierTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="tableSummary">Hiển thị 0 hồ sơ</span>
+          <span>Mẹo: Bấm Sửa trên hồ sơ PORTAL mới đồng bộ để chạy OCR MST từ ảnh ĐKKD đính kèm.</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- KHUNG CHAT TRỢ LÝ AI IAPROC (CHỈ HIỆN VỚI BỘ PHẬN TÀI CHÍNH) -->
+  <aside id="aiChatPanel" class="ai-panel" aria-label="Trợ lý AI IAProc" hidden>
+    <div class="ai-header">
+      <span class="ai-header-title">Trợ lý AI IAProc</span>
+      <button type="button" id="btnCloseAI" class="ai-close-btn">Đóng</button>
+    </div>
+
+    <div class="ai-quick-bar">
+      <div class="ai-quick-label">Gợi ý thao tác nhanh</div>
+      <button type="button" id="btnQuickPromptDemo" class="ai-quick-btn">Tạo hồ sơ từ email Công ty TNHH Công Nghệ
+        Phương Nam</button>
+    </div>
+
+    <div id="chatFeed" class="ai-feed">
+      <div class="ai-msg is-bot">
+        <div class="ai-msg-meta">Trợ lý AI IAProc</div>
+        Xin chào Bộ phận Tài chính. Anh/chị có thể nhập nội dung yêu cầu hoặc đính kèm ảnh chụp email đối tác để hệ
+        thống tự bóc tách và điền sẵn biểu mẫu tạo hồ sơ nhà cung cấp.
+      </div>
+    </div>
+
+    <div class="ai-composer">
+      <div id="aiAttachInfo" class="ai-attach-info" hidden>
+        <span id="aiAttachName"></span>
+        <button type="button" id="btnRemoveAiAttach" class="btn btn-sm">Gỡ tệp</button>
+      </div>
+      <label for="aiPromptInput" style="font-size: 12px; font-weight: 600;">Yêu cầu gửi trợ lý</label>
+      <textarea id="aiPromptInput" class="form-textarea" rows="2"
+        placeholder="Nhập yêu cầu tạo hồ sơ từ email đối tác..."></textarea>
+      <input type="file" id="aiImageInput" accept=".png,.jpg,.jpeg" hidden />
+      <div class="ai-composer-actions">
+        <button type="button" id="btnAttachEmailImg" class="btn btn-sm">Đính kèm ảnh email</button>
+        <button type="button" id="btnSendAiPrompt" class="btn btn-primary btn-sm">Gửi</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL TẠO MỚI / CHỈNH SỬA / XEM CHI TIẾT HỒ SƠ NCC -->
+  <div id="supplierModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="supplierModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="supplierModalTitle" class="modal-title">Hồ sơ Nhà cung cấp</h2>
+        <button type="button" id="btnCloseSupplierModalX" class="btn btn-sm">Đóng</button>
+      </div>
+
+      <form id="supplierForm" class="modal-body" novalidate>
+        <div id="modalBanner" class="form-notice" hidden></div>
+
+        <h3 class="form-section-title">Thông tin chung &amp; Pháp lý</h3>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fieldCode">Mã nhà cung cấp <span class="req">*</span></label>
+            <input type="text" id="fieldCode" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldSource">Nguồn tạo</label>
+            <input type="text" id="fieldSource" class="form-input" disabled />
+          </div>
+          <div class="form-field">
+            <label for="fieldName">Tên nhà cung cấp <span class="req">*</span></label>
+            <input type="text" id="fieldName" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldCategory">Tên loại nhà cung cấp <span class="req">*</span></label>
+            <select id="fieldCategory" class="form-select" required></select>
+          </div>
+          <div class="form-field is-full">
+            <label for="fieldTaxCode">Mã số thuế (10 hoặc 13 chữ số) <span class="req">*</span></label>
+            <div class="inline-input-group">
+              <input type="text" id="fieldTaxCode" class="form-input" maxlength="14"
+                placeholder="Nhập hoặc bấm OCR MST để trích xuất từ ảnh ĐKKD" />
+              <button type="button" id="btnOcrMst" class="btn btn-primary">OCR MST</button>
+            </div>
+            <div id="ocrResultText" class="ocr-result-text">Chưa thực hiện đối chiếu OCR MST.</div>
+          </div>
+          <div class="form-field is-full">
+            <label for="fieldAddress">Địa chỉ trụ sở chính <span class="req">*</span></label>
+            <input type="text" id="fieldAddress" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldLegalRep">Người đại diện pháp luật <span class="req">*</span></label>
+            <input type="text" id="fieldLegalRep" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldContactName">Người liên hệ <span class="req">*</span></label>
+            <input type="text" id="fieldContactName" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldPhone">Số điện thoại giao dịch <span class="req">*</span></label>
+            <input type="text" id="fieldPhone" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldEmail">Email giao dịch <span class="req">*</span></label>
+            <input type="email" id="fieldEmail" class="form-input" required />
+          </div>
+        </div>
+
+        <h3 class="form-section-title">Thông tin tài khoản ngân hàng thanh toán</h3>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fieldBankAccount">Số tài khoản <span class="req">*</span></label>
+            <input type="text" id="fieldBankAccount" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldBankName">Ngân hàng <span class="req">*</span></label>
+            <input type="text" id="fieldBankName" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldBankBranch">Chi nhánh <span class="req">*</span></label>
+            <input type="text" id="fieldBankBranch" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label for="fieldBankHolder">Người thụ hưởng <span class="req">*</span></label>
+            <input type="text" id="fieldBankHolder" class="form-input" required />
+          </div>
+        </div>
+
+        <h3 class="form-section-title">Chứng từ pháp lý đính kèm (Giấy chứng nhận ĐKKD - PDF/JPG/PNG tối đa 15MB)</h3>
+        <div id="uploadDropZone" class="upload-zone">
+          <div>
+            <strong>Kéo thả tệp Giấy chứng nhận ĐKKD vào đây</strong> hoặc bấm nút chọn tệp từ máy tính (PDF, JPG, PNG;
+            tối đa 15MB).
+          </div>
+          <input type="file" id="dkkdFileInput" accept=".pdf,.jpg,.jpeg,.png" hidden />
+          <button type="button" id="btnChooseDkkd" class="btn btn-sm">Chọn tệp ĐKKD</button>
+        </div>
+
+        <div id="attachedFileBar" class="file-attached-bar" hidden>
+          <div>
+            <span class="text-strong" id="attachedFileName"></span>
+            <span class="text-muted" id="attachedFileMeta"></span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btnPreviewDkkd" class="btn btn-sm">Xem trước tệp</button>
+            <button type="button" id="btnOcrFromFile" class="btn btn-primary btn-sm">OCR MST</button>
+          </div>
+        </div>
+
+        <div id="filePreviewBox" class="file-preview-box" hidden></div>
+      </form>
+
+      <div id="supplierModalFooter" class="modal-footer">
+        <button type="button" id="btnCancelSupplierModal" class="btn">Đóng</button>
+        <button type="button" id="btnSaveDraft" class="btn">Lưu hồ sơ</button>
+        <button type="button" id="btnSaveAndSubmit" class="btn btn-primary">Xác nhận &amp; Gửi xét duyệt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN & MODAL KHÓA / MỞ KHÓA -->
+  <div id="confirmModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal-box is-compact">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">Xác nhận thao tác</h2>
+      </div>
+      <div class="modal-body">
+        <div id="confirmModalMessage"></div>
+        <div id="lockReasonGroup" class="form-field" hidden>
+          <label for="lockReasonInput">Lý do khóa nhà cung cấp <span class="req">*</span></label>
+          <textarea id="lockReasonInput" class="form-textarea"
+            placeholder="Nhập lý do khóa hồ sơ nhà cung cấp..."></textarea>
+          <div id="lockReasonError" class="ocr-result-text is-warning" hidden></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnConfirmCancel" class="btn">Hủy</button>
+        <button type="button" id="btnConfirmOk" class="btn btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DROPDOWN MENU THAO TÁC (POSITION FIXED ĐỂ KHÔNG BỊ CẮT BỞI TABLE-WRAP) -->
+  <div id="rowActionMenu" class="row-action-menu" role="menu" hidden></div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU
+    // =========================================================================
+    // Danh mục loại nhà cung cấp đang hoạt động (khớp từ màn hình code-ui-7.html)
+    const activeCategories = [
+      "Thiết bị CNTT",
+      "Văn phòng phẩm",
+      "Xây dựng",
+      "Dịch vụ tư vấn"
+    ];
+
+    // Bảng mẫu tham chiếu Mã số thuế cơ quan thuế để đối chiếu OCR MST
+    const DanhMucMSTThamChieu = {
+      "0316482910": { company: "Công ty Cổ phần Thiết bị Số Minh Khang", status: "Đang hoạt động" },
+      "0105928374": { company: "Công ty TNHH Văn phòng phẩm Hòa Bình", status: "Đang hoạt động" },
+      "0309182736": { company: "Công ty Cổ phần Xây dựng An Phát", status: "Đang hoạt động" },
+      "0304829105": { company: "Công ty TNHH Giải pháp Mạng Việt Tín", status: "Đang hoạt động" },
+      "0312094857": { company: "Công ty TNHH Tư vấn Đầu tư Nam Việt", status: "Đang hoạt động" },
+      "0108374652": { company: "Công ty TNHH Vật tư Công nghiệp Trường Sơn", status: "Đang hoạt động" },
+      "0317894512": { company: "Công ty TNHH Công Nghệ Phương Nam", status: "Đang hoạt động" },
+      "0319001122": { company: "Doanh nghiệp đối tác mới tải ĐKKD", status: "Đang hoạt động" },
+      "0319999999": { company: "Công ty TNHH Thiết bị Đã Ngừng Kinh Doanh", status: "Ngừng hoạt động" }
+    };
+
+    let suppliers = [
+      {
+        code: "NCC-2026-006",
+        name: "Công ty Cổ phần Thiết bị Số Minh Khang",
+        source: "PORTAL",
+        categoryName: "Thiết bị CNTT",
+        rankLabel: "Chưa xếp hạng",
+        rankGroup: "Chưa xếp hạng",
+        activityStatus: "Chưa kích hoạt",
+        approvalStatus: "Chưa gửi duyệt",
+        note: "Hồ sơ mới đồng bộ từ PORTAL, chờ đối chiếu OCR MST.",
+        taxCode: "",
+        address: "Số 128 Nguyễn Văn Trỗi, Quận Phú Nhuận, TP. Hồ Chí Minh",
+        legalRep: "Nguyễn Minh Khang",
+        contactName: "Lê Thị Thu Hà",
+        phone: "0908456123",
+        email: "kinhdoanh@minhkhangdigital.vn",
+        bankAccount: "102938475601",
+        bankName: "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+        bankBranch: "Chi nhánh Phú Nhuận",
+        bankHolder: "Công ty Cổ phần Thiết bị Số Minh Khang",
+        dkkdFile: "GPKD_MinhKhang_2026.pdf",
+        dkkdSize: "2.4 MB",
+        simulatedOcrTax: "0316482910",
+        ocrVerified: false,
+        ocrMessage: "Chưa thực hiện đối chiếu OCR MST."
+      },
+      {
+        code: "NCC-2026-005",
+        name: "Công ty TNHH Văn phòng phẩm Hòa Bình",
+        source: "INTERNAL",
+        categoryName: "Văn phòng phẩm",
+        rankLabel: "Chưa xếp hạng",
+        rankGroup: "Chưa xếp hạng",
+        activityStatus: "Chưa kích hoạt",
+        approvalStatus: "Chưa gửi duyệt",
+        note: "",
+        taxCode: "0105928374",
+        address: "Số 45 Láng Hạ, Quận Đống Đa, TP. Hà Nội",
+        legalRep: "Trần Quốc Bảo",
+        contactName: "Phạm Lan Anh",
+        phone: "0912334455",
+        email: "lienhe@vpphoabinh.vn",
+        bankAccount: "0451000283746",
+        bankName: "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)",
+        bankBranch: "Chi nhánh Đống Đa",
+        bankHolder: "Công ty TNHH Văn phòng phẩm Hòa Bình",
+        dkkdFile: "DKKD_HoaBinh.jpg",
+        dkkdSize: "1.8 MB",
+        simulatedOcrTax: "0105928374",
+        ocrVerified: true,
+        ocrMessage: "Hợp lệ - Khớp DanhMucMSTThamChieu (Đang hoạt động)"
+      },
+      {
+        code: "NCC-2026-004",
+        name: "Công ty Cổ phần Xây dựng An Phát",
+        source: "INTERNAL",
+        categoryName: "Xây dựng",
+        rankLabel: "Chưa xếp hạng",
+        rankGroup: "Chưa xếp hạng",
+        activityStatus: "Chưa kích hoạt",
+        approvalStatus: "Chờ xét duyệt",
+        note: "",
+        taxCode: "0309182736",
+        address: "Số 72 Điện Biên Phủ, Quận Bình Thạnh, TP. Hồ Chí Minh",
+        legalRep: "Đỗ Hoàng Long",
+        contactName: "Vũ Thành Đạt",
+        phone: "0937112299",
+        email: "duan@anphatcons.vn",
+        bankAccount: "118000928374",
+        bankName: "Ngân hàng TMCP Công Thương Việt Nam (VietinBank)",
+        bankBranch: "Chi nhánh TP. Hồ Chí Minh",
+        bankHolder: "Công ty Cổ phần Xây dựng An Phát",
+        dkkdFile: "GPKD_AnPhat.pdf",
+        dkkdSize: "3.1 MB",
+        simulatedOcrTax: "0309182736",
+        ocrVerified: true,
+        ocrMessage: "Hợp lệ - Khớp DanhMucMSTThamChieu (Đang hoạt động)"
+      },
+      {
+        code: "NCC-2026-001",
+        name: "Công ty TNHH Giải pháp Mạng Việt Tín",
+        source: "INTERNAL",
+        categoryName: "Thiết bị CNTT",
+        rankLabel: "Hạng A (91.5)",
+        rankGroup: "Hạng A",
+        activityStatus: "Đang hoạt động",
+        approvalStatus: "Đã xét duyệt",
+        note: "",
+        taxCode: "0304829105",
+        address: "Tầng 6, Tòa nhà E-Town, Quận Tân Bình, TP. Hồ Chí Minh",
+        legalRep: "Phạm Đức Thịnh",
+        contactName: "Ngô Hải Yến",
+        phone: "0903778899",
+        email: "sales@viettinnet.vn",
+        bankAccount: "0071000839201",
+        bankName: "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+        bankBranch: "Chi nhánh Tân Bình",
+        bankHolder: "Công ty TNHH Giải pháp Mạng Việt Tín",
+        dkkdFile: "DKKD_VietTin.pdf",
+        dkkdSize: "2.1 MB",
+        simulatedOcrTax: "0304829105",
+        ocrVerified: true,
+        ocrMessage: "Hợp lệ - Khớp DanhMucMSTThamChieu (Đang hoạt động)"
+      },
+      {
+        code: "NCC-2026-003",
+        name: "Công ty TNHH Tư vấn Đầu tư Nam Việt",
+        source: "PORTAL",
+        categoryName: "Dịch vụ tư vấn",
+        rankLabel: "Chưa xếp hạng",
+        rankGroup: "Chưa xếp hạng",
+        activityStatus: "Chưa kích hoạt",
+        approvalStatus: "Bị từ chối",
+        note: "Từ chối: Bản chụp Giấy ĐKKD bị mờ thông tin người đại diện pháp luật.",
+        taxCode: "0312094857",
+        address: "Số 19 Lê Duẩn, Quận 1, TP. Hồ Chí Minh",
+        legalRep: "Hoàng Văn Nam",
+        contactName: "Bùi Ngọc Mai",
+        phone: "0989223344",
+        email: "tuvan@namvietinvest.vn",
+        bankAccount: "19034567890123",
+        bankName: "Ngân hàng TMCP Kỹ Thương Việt Nam (Techcombank)",
+        bankBranch: "Chi nhánh Sài Gòn",
+        bankHolder: "Công ty TNHH Tư vấn Đầu tư Nam Việt",
+        dkkdFile: "GPKD_NamViet_Mo.png",
+        dkkdSize: "1.4 MB",
+        simulatedOcrTax: "0312094857",
+        ocrVerified: true,
+        ocrMessage: "Hợp lệ - Khớp DanhMucMSTThamChieu (Đang hoạt động)"
+      },
+      {
+        code: "NCC-2026-002",
+        name: "Công ty TNHH Vật tư Công nghiệp Trường Sơn",
+        source: "INTERNAL",
+        categoryName: "Xây dựng",
+        rankLabel: "Hạng B (78.0)",
+        rankGroup: "Hạng B",
+        activityStatus: "Khóa",
+        approvalStatus: "Đã xét duyệt",
+        note: "Khóa: Giao hàng chậm tiến độ 02 đơn hàng liên tiếp trong quý III.",
+        taxCode: "0108374652",
+        address: "Lô C3, Khu công nghiệp Thăng Long, Đông Anh, TP. Hà Nội",
+        legalRep: "Lê Trường Sơn",
+        contactName: "Đặng Hữu Phước",
+        phone: "0913667788",
+        email: "cungung@truongsonind.vn",
+        bankAccount: "12010004567890",
+        bankName: "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)",
+        bankBranch: "Chi nhánh Đông Anh",
+        bankHolder: "Công ty TNHH Vật tư Công nghiệp Trường Sơn",
+        dkkdFile: "DKKD_TruongSon.pdf",
+        dkkdSize: "2.9 MB",
+        simulatedOcrTax: "0108374652",
+        ocrVerified: true,
+        ocrMessage: "Hợp lệ - Khớp DanhMucMSTThamChieu (Đang hoạt động)"
+      }
+    ];
+
+    const appState = {
+      role: "Bộ phận Tài chính",
+      filters: {
+        search: "",
+        category: "ALL",
+        source: "ALL",
+        activity: "ALL",
+        approval: "ALL",
+        rank: "ALL"
+      },
+      modalMode: "view", // "create" | "edit" | "view"
+      editingCode: null,
+      draftFile: {
+        name: "",
+        size: "",
+        simulatedOcrTax: ""
+      },
+      draftOcrVerified: false,
+      draftOcrMessage: "Chưa thực hiện đối chiếu OCR MST.",
+      aiAttachedImageName: "",
+      confirmCallback: null,
+      openMenuCode: null,
+      openMenuTrigger: null
+    };
+
+    // Bộ SVG icon 16px đơn sắc chuẩn (chỉ dùng cho cột Thao tác)
+    const SVG_ICONS = {
+      view: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>',
+      more: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="3.5" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="12.5" cy="8" r="1"/></svg>'
+    };
+
+    // =========================================================================
+    // 2. HÀM RENDER GIAO DIỆN
+    // =========================================================================
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isFinanceRole() {
+      return appState.role === "Bộ phận Tài chính";
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      box.textContent = message;
+      box.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.hidden = true;
+      }, 3200);
+    }
+
+    function initCategoryDropdowns() {
+      const filterSelect = document.getElementById("categoryFilter");
+      const formSelect = document.getElementById("fieldCategory");
+      filterSelect.innerHTML = '<option value="ALL">Tất cả</option>';
+      formSelect.innerHTML = '<option value="">-- Chọn loại nhà cung cấp --</option>';
+
+      activeCategories.forEach((cat) => {
+        filterSelect.innerHTML += `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`;
+        formSelect.innerHTML += `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`;
+      });
+    }
+
+    function getFilteredSuppliers() {
+      const f = appState.filters;
+      const kw = f.search.trim().toLowerCase();
+
+      return suppliers.filter((item) => {
+        const matchSearch =
+          !kw ||
+          item.code.toLowerCase().includes(kw) ||
+          item.name.toLowerCase().includes(kw) ||
+          (item.taxCode && item.taxCode.toLowerCase().includes(kw));
+        const matchCategory = f.category === "ALL" || item.categoryName === f.category;
+        const matchSource = f.source === "ALL" || item.source === f.source;
+        const matchActivity = f.activity === "ALL" || item.activityStatus === f.activity;
+        const matchApproval = f.approval === "ALL" || item.approvalStatus === f.approval;
+        const matchRank = f.rank === "ALL" || item.rankGroup === f.rank;
+
+        return matchSearch && matchCategory && matchSource && matchActivity && matchApproval && matchRank;
+      });
+    }
+
+    function renderRoleUI() {
+      const editable = isFinanceRole();
+      document.getElementById("btnCreateSupplier").hidden = !editable;
+      document.getElementById("btnToggleAI").hidden = !editable;
+
+      if (!editable) {
+        document.getElementById("aiChatPanel").hidden = true;
+      }
+
+      const roleHint = document.getElementById("roleHint");
+      if (editable) {
+        roleHint.textContent = "Quyền hiện tại: Bộ phận Tài chính — quản lý hồ sơ từ cả hai nguồn INTERNAL và PORTAL, chạy OCR MST và sử dụng Trợ lý AI IAProc.";
+      } else {
+        roleHint.textContent = "Quyền hiện tại: " + appState.role + " — chế độ chỉ xem chi tiết hồ sơ nhà cung cấp.";
+      }
+    }
+
+    function buildRowActionsHtml(item) {
+      if (isFinanceRole()) {
+        return `<div class="action-group"><button type="button" class="icon-btn" data-action="toggle-menu" data-code="${escapeHtml(item.code)}" title="Thao tác" aria-label="Mở menu thao tác cho ${escapeHtml(item.name)}" aria-haspopup="menu" aria-expanded="false">${SVG_ICONS.more}</button></div>`;
+      }
+      return `<div class="action-group"><button type="button" class="icon-btn" data-action="view" data-code="${escapeHtml(item.code)}" title="Xem chi tiết" aria-label="Xem chi tiết ${escapeHtml(item.name)}">${SVG_ICONS.view}</button></div>`;
+    }
+
+    function getMenuItemsForSupplier(item) {
+      const items = [{ action: "view", label: "Xem chi tiết" }];
+
+      if (item.approvalStatus === "Chưa gửi duyệt") {
+        items.push({ action: "edit", label: "Sửa hồ sơ" });
+        items.push({ action: "submit", label: "Gửi xét duyệt", variant: "is-primary" });
+        items.push({ divider: true });
+        items.push({ action: "delete", label: "Xóa hồ sơ", variant: "is-danger" });
+      } else if (item.approvalStatus === "Bị từ chối") {
+        items.push({ action: "edit", label: "Sửa hồ sơ" });
+        items.push({ action: "submit", label: "Gửi xét duyệt", variant: "is-primary" });
+      } else if (item.approvalStatus === "Chờ xét duyệt") {
+        items.push({ action: "recall", label: "Thu hồi" });
+      } else if (item.approvalStatus === "Đã xét duyệt") {
+        if (item.activityStatus === "Khóa") {
+          items.push({ action: "unlock", label: "Mở khóa hồ sơ", variant: "is-primary" });
+        } else {
+          items.push({ divider: true });
+          items.push({ action: "lock", label: "Khóa hồ sơ", variant: "is-danger" });
+        }
+      }
+
+      return items;
+    }
+
+    function closeRowActionMenu() {
+      const menu = document.getElementById("rowActionMenu");
+      if (menu) {
+        menu.hidden = true;
+        menu.innerHTML = "";
+      }
+      if (appState.openMenuTrigger) {
+        appState.openMenuTrigger.setAttribute("aria-expanded", "false");
+      }
+      appState.openMenuCode = null;
+      appState.openMenuTrigger = null;
+    }
+
+    function openRowActionMenu(triggerBtn, item) {
+      const menu = document.getElementById("rowActionMenu");
+      const isSameRow = !menu.hidden && appState.openMenuCode === item.code;
+
+      closeRowActionMenu();
+      if (isSameRow) return;
+
+      const menuItems = getMenuItemsForSupplier(item);
+      menu.innerHTML = menuItems
+        .map((entry) => {
+          if (entry.divider) {
+            return '<div class="row-action-divider" role="separator"></div>';
+          }
+          const cls = entry.variant ? "row-action-item " + entry.variant : "row-action-item";
+          return `<button type="button" class="${cls}" role="menuitem" data-menu-action="${entry.action}" data-code="${escapeHtml(item.code)}">${escapeHtml(entry.label)}</button>`;
+        })
+        .join("");
+
+      menu.style.visibility = "hidden";
+      menu.hidden = false;
+
+      const rect = triggerBtn.getBoundingClientRect();
+      const menuW = menu.offsetWidth;
+      const menuH = menu.offsetHeight;
+      const margin = 8;
+
+      const left = Math.max(margin, Math.min(rect.right - menuW, window.innerWidth - menuW - margin));
+      const spaceBelow = window.innerHeight - rect.bottom - margin;
+      const top =
+        spaceBelow >= menuH
+          ? rect.bottom + 4
+          : Math.max(margin, rect.top - menuH - 4);
+
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+      menu.style.visibility = "visible";
+
+      triggerBtn.setAttribute("aria-expanded", "true");
+      appState.openMenuCode = item.code;
+      appState.openMenuTrigger = triggerBtn;
+    }
+
+    function renderTable() {
+      closeRowActionMenu();
+      renderRoleUI();
+
+      const tbody = document.getElementById("supplierTableBody");
+      const filtered = getFilteredSuppliers();
+
+      document.getElementById("totalCount").textContent = String(suppliers.length);
+      document.getElementById("tableSummary").textContent =
+        "Hiển thị " + filtered.length + " / " + suppliers.length + " hồ sơ nhà cung cấp";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Không tìm thấy hồ sơ nhà cung cấp phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((item) => {
+          const activityClass = item.activityStatus === "Đang hoạt động" ? "text-strong" : "text-muted";
+          const approvalClass =
+            item.approvalStatus === "Chờ xét duyệt" || item.approvalStatus === "Bị từ chối"
+              ? "text-strong"
+              : "";
+          const rankClass = item.rankGroup === "Hạng A" ? "text-strong tabular" : "tabular";
+
+          return `
+            <tr>
+              <td class="code-cell">${escapeHtml(item.code)}</td>
+              <td>
+                <div class="supplier-name">${escapeHtml(item.name)}</div>
+                <div class="supplier-source">Nguồn: ${escapeHtml(item.source)}</div>
+              </td>
+              <td>${escapeHtml(item.categoryName)}</td>
+              <td class="${rankClass}">${escapeHtml(item.rankLabel)}</td>
+              <td class="${activityClass}">${escapeHtml(item.activityStatus)}</td>
+              <td class="${approvalClass}">${escapeHtml(item.approvalStatus)}</td>
+              <td>${escapeHtml(item.note || "—")}</td>
+              <td class="col-actions">${buildRowActionsHtml(item)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderModalFileSection() {
+      const readOnly = appState.modalMode === "view" || !isFinanceRole();
+      const uploadZone = document.getElementById("uploadDropZone");
+      const attachedBar = document.getElementById("attachedFileBar");
+      const previewBox = document.getElementById("filePreviewBox");
+
+      uploadZone.hidden = readOnly;
+      previewBox.hidden = true;
+
+      if (appState.draftFile.name) {
+        attachedBar.hidden = false;
+        document.getElementById("attachedFileName").textContent = appState.draftFile.name;
+        document.getElementById("attachedFileMeta").textContent = appState.draftFile.size
+          ? " (" + appState.draftFile.size + ")"
+          : "";
+        document.getElementById("btnOcrFromFile").hidden = readOnly;
+      } else {
+        attachedBar.hidden = true;
+      }
+    }
+
+    function renderOcrStatus(message, statusType) {
+      const el = document.getElementById("ocrResultText");
+      el.textContent = message;
+      el.className = "ocr-result-text";
+      if (statusType === "valid") {
+        el.classList.add("is-valid");
+      } else if (statusType === "warning") {
+        el.classList.add("is-warning");
+      }
+    }
+
+    function showModalBanner(text) {
+      const banner = document.getElementById("modalBanner");
+      if (!text) {
+        banner.hidden = true;
+        banner.textContent = "";
+        banner.classList.remove("is-error");
+        return;
+      }
+      banner.textContent = text;
+      const isError = text.startsWith("Lỗi:") || text.startsWith("Không thể");
+      banner.classList.toggle("is-error", isError);
+      banner.hidden = false;
+    }
+
+    function appendChatMessage(sender, text) {
+      const feed = document.getElementById("chatFeed");
+      const div = document.createElement("div");
+      div.className = "ai-msg " + (sender === "user" ? "is-user" : "is-bot");
+      const title = sender === "user" ? "Bộ phận Tài chính" : "Trợ lý AI IAProc";
+      div.innerHTML = `<div class="ai-msg-meta">${title}</div><div>${escapeHtml(text)}</div>`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    // =========================================================================
+    // 3. XỬ LÝ SỰ KIỆN & MODAL
+    // =========================================================================
+    function generateNextSupplierCode() {
+      let maxNum = 6;
+      suppliers.forEach((s) => {
+        const match = s.code.match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return "NCC-2026-" + String(maxNum + 1).padStart(3, "0");
+    }
+
+    function openSupplierModal(mode, item, customBanner) {
+      appState.modalMode = mode;
+      appState.editingCode = item ? item.code : null;
+
+      const readOnly = mode === "view" || !isFinanceRole();
+      const titleEl = document.getElementById("supplierModalTitle");
+
+      if (mode === "create") {
+        titleEl.textContent = "Tạo mới Hồ sơ Nhà cung cấp";
+      } else if (mode === "edit") {
+        titleEl.textContent = "Chỉnh sửa Hồ sơ Nhà cung cấp — " + item.code;
+      } else {
+        titleEl.textContent = "Chi tiết Hồ sơ Nhà cung cấp — " + item.code;
+      }
+
+      const data = item || {
+        code: generateNextSupplierCode(),
+        source: "INTERNAL",
+        name: "",
+        categoryName: "",
+        taxCode: "",
+        address: "",
+        legalRep: "",
+        contactName: "",
+        phone: "",
+        email: "",
+        bankAccount: "",
+        bankName: "",
+        bankBranch: "",
+        bankHolder: "",
+        dkkdFile: "",
+        dkkdSize: "",
+        simulatedOcrTax: "",
+        ocrVerified: false,
+        ocrMessage: "Chưa thực hiện đối chiếu OCR MST."
+      };
+
+      document.getElementById("fieldCode").value = data.code;
+      document.getElementById("fieldSource").value = data.source;
+      document.getElementById("fieldName").value = data.name;
+      document.getElementById("fieldCategory").value = data.categoryName;
+      document.getElementById("fieldTaxCode").value = data.taxCode;
+      document.getElementById("fieldAddress").value = data.address;
+      document.getElementById("fieldLegalRep").value = data.legalRep;
+      document.getElementById("fieldContactName").value = data.contactName;
+      document.getElementById("fieldPhone").value = data.phone;
+      document.getElementById("fieldEmail").value = data.email;
+      document.getElementById("fieldBankAccount").value = data.bankAccount;
+      document.getElementById("fieldBankName").value = data.bankName;
+      document.getElementById("fieldBankBranch").value = data.bankBranch;
+      document.getElementById("fieldBankHolder").value = data.bankHolder;
+
+      appState.draftFile = {
+        name: data.dkkdFile || "",
+        size: data.dkkdSize || "",
+        simulatedOcrTax: data.simulatedOcrTax || ""
+      };
+      appState.draftOcrVerified = Boolean(data.ocrVerified);
+      appState.draftOcrMessage = data.ocrMessage || "Chưa thực hiện đối chiếu OCR MST.";
+
+      // Thiết lập quyền chỉnh sửa trên từng trường
+      const editableIds = [
+        "fieldCode", "fieldName", "fieldCategory", "fieldTaxCode",
+        "fieldAddress", "fieldLegalRep", "fieldContactName", "fieldPhone", "fieldEmail",
+        "fieldBankAccount", "fieldBankName", "fieldBankBranch", "fieldBankHolder"
+      ];
+      editableIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === "fieldCode" && mode === "edit") {
+          el.disabled = true;
+        } else {
+          el.disabled = readOnly;
+        }
+      });
+
+      document.getElementById("btnOcrMst").hidden = readOnly;
+      document.getElementById("btnSaveDraft").hidden = readOnly;
+      document.getElementById("btnSaveAndSubmit").hidden = readOnly;
+
+      renderModalFileSection();
+      renderOcrStatus(
+        appState.draftOcrMessage,
+        appState.draftOcrVerified ? "valid" : (appState.draftOcrMessage.startsWith("Cảnh báo") ? "warning" : "")
+      );
+      showModalBanner(customBanner || "");
+
+      document.getElementById("supplierModalBackdrop").hidden = false;
+    }
+
+    function closeSupplierModal() {
+      document.getElementById("supplierModalBackdrop").hidden = true;
+      showModalBanner("");
+    }
+
+    function verifyTaxCodeWithReference(taxCode) {
+      const cleaned = taxCode.replace(/\s+/g, "");
+      if (!/^(\d{10}|\d{13}|\d{10}-\d{3})$/.test(cleaned)) {
+        appState.draftOcrVerified = false;
+        appState.draftOcrMessage = "Cảnh báo - Mã số thuế phải gồm 10 hoặc 13 chữ số hợp lệ.";
+        renderOcrStatus(appState.draftOcrMessage, "warning");
+        return false;
+      }
+
+      const duplicate = suppliers.find(
+        (s) => s.taxCode === cleaned && s.code !== appState.editingCode
+      );
+      if (duplicate) {
+        appState.draftOcrVerified = false;
+        appState.draftOcrMessage =
+          "Cảnh báo - Trùng hồ sơ đã tồn tại (" + duplicate.code + " - " + duplicate.name + ").";
+        renderOcrStatus(appState.draftOcrMessage, "warning");
+        return false;
+      }
+
+      const ref = DanhMucMSTThamChieu[cleaned];
+      if (!ref) {
+        appState.draftOcrVerified = false;
+        appState.draftOcrMessage = "Cảnh báo - Không khớp DanhMucMSTThamChieu.";
+        renderOcrStatus(appState.draftOcrMessage, "warning");
+        return false;
+      }
+
+      if (ref.status !== "Đang hoạt động") {
+        appState.draftOcrVerified = false;
+        appState.draftOcrMessage = "Cảnh báo - MST ngừng hoạt động trong DanhMucMSTThamChieu.";
+        renderOcrStatus(appState.draftOcrMessage, "warning");
+        return false;
+      }
+
+      appState.draftOcrVerified = true;
+      appState.draftOcrMessage = "Hợp lệ - Khớp DanhMucMSTThamChieu (Đang hoạt động)";
+      renderOcrStatus(appState.draftOcrMessage, "valid");
+      return true;
+    }
+
+    function runSimulatedOcrMst() {
+      const taxInput = document.getElementById("fieldTaxCode");
+      let extractedTax = taxInput.value.trim();
+
+      if (!appState.draftFile.name && !extractedTax) {
+        appState.draftOcrVerified = false;
+        appState.draftOcrMessage = "Cảnh báo - Vui lòng đính kèm ảnh Giấy chứng nhận ĐKKD hoặc nhập Mã số thuế trước khi chạy OCR MST.";
+        renderOcrStatus(appState.draftOcrMessage, "warning");
+        return;
+      }
+
+      if (appState.draftFile.name && !extractedTax) {
+        if (appState.draftFile.simulatedOcrTax) {
+          extractedTax = appState.draftFile.simulatedOcrTax;
+        } else if (document.getElementById("fieldName").value.includes("Phương Nam")) {
+          extractedTax = "0317894512";
+        } else {
+          extractedTax = "0319001122";
+        }
+        taxInput.value = extractedTax;
+      }
+
+      const ok = verifyTaxCodeWithReference(extractedTax);
+      if (ok) {
+        showToast("OCR MST trích xuất thành công: " + extractedTax + " (Hợp lệ).");
+      }
+    }
+
+    function handleDkkdFileSelected(file) {
+      if (!file) return;
+      const allowedExt = /\.(pdf|jpg|jpeg|png)$/i;
+      if (!allowedExt.test(file.name)) {
+        showModalBanner("Lỗi: Chỉ chấp nhận tệp định dạng PDF, JPG hoặc PNG.");
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        showModalBanner("Lỗi: Dung lượng tệp vượt quá giới hạn 15MB.");
+        return;
+      }
+
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+      const currentName = document.getElementById("fieldName").value;
+      const inferredTax = currentName.includes("Phương Nam") ? "0317894512" : "0319001122";
+
+      appState.draftFile = {
+        name: file.name,
+        size: sizeMb,
+        simulatedOcrTax: inferredTax
+      };
+      appState.draftOcrVerified = false;
+      appState.draftOcrMessage = "Đã tải tệp ĐKKD. Vui lòng bấm OCR MST để trích xuất và đối chiếu.";
+
+      showModalBanner("");
+      renderModalFileSection();
+      renderOcrStatus(appState.draftOcrMessage, "");
+      showToast("Đã đính kèm tệp " + file.name + ".");
+    }
+
+    function saveSupplierForm(submitForApproval) {
+      const code = document.getElementById("fieldCode").value.trim().toUpperCase();
+      const source = document.getElementById("fieldSource").value.trim() || "INTERNAL";
+      const name = document.getElementById("fieldName").value.trim();
+      const categoryName = document.getElementById("fieldCategory").value;
+      const taxCode = document.getElementById("fieldTaxCode").value.trim();
+      const address = document.getElementById("fieldAddress").value.trim();
+      const legalRep = document.getElementById("fieldLegalRep").value.trim();
+      const contactName = document.getElementById("fieldContactName").value.trim();
+      const phone = document.getElementById("fieldPhone").value.trim();
+      const email = document.getElementById("fieldEmail").value.trim();
+      const bankAccount = document.getElementById("fieldBankAccount").value.trim();
+      const bankName = document.getElementById("fieldBankName").value.trim();
+      const bankBranch = document.getElementById("fieldBankBranch").value.trim();
+      const bankHolder = document.getElementById("fieldBankHolder").value.trim();
+
+      if (!code || !name || !categoryName || !address || !legalRep || !contactName || !phone || !email) {
+        showModalBanner("Lỗi: Vui lòng điền đầy đủ các trường thông tin chung và liên hệ bắt buộc (*).");
+        return;
+      }
+
+      if (!bankAccount || !bankName || !bankBranch || !bankHolder) {
+        showModalBanner("Lỗi: Vui lòng điền đầy đủ 4 trường thông tin tài khoản ngân hàng thanh toán (*).");
+        return;
+      }
+
+      if (appState.modalMode === "create") {
+        const duplicateCode = suppliers.some((s) => s.code.toUpperCase() === code);
+        if (duplicateCode) {
+          showModalBanner("Lỗi: Mã nhà cung cấp " + code + " đã tồn tại.");
+          return;
+        }
+      }
+
+      if (submitForApproval) {
+        if (!taxCode) {
+          showModalBanner("Không thể gửi xét duyệt: Mã số thuế đang trống. Vui lòng đính kèm Giấy ĐKKD và bấm OCR MST.");
+          document.getElementById("fieldTaxCode").focus();
+          return;
+        }
+        if (!appState.draftOcrVerified) {
+          showModalBanner("Không thể gửi xét duyệt: Mã số thuế chưa qua bước đối chiếu OCR MST hợp lệ.");
+          document.getElementById("btnOcrMst").focus();
+          return;
+        }
+      }
+
+      const nextApproval = submitForApproval ? "Chờ xét duyệt" : "Chưa gửi duyệt";
+
+      if (appState.modalMode === "create") {
+        suppliers.unshift({
+          code,
+          name,
+          source,
+          categoryName,
+          rankLabel: "Chưa xếp hạng",
+          rankGroup: "Chưa xếp hạng",
+          activityStatus: "Chưa kích hoạt",
+          approvalStatus: nextApproval,
+          note: "",
+          taxCode,
+          address,
+          legalRep,
+          contactName,
+          phone,
+          email,
+          bankAccount,
+          bankName,
+          bankBranch,
+          bankHolder,
+          dkkdFile: appState.draftFile.name,
+          dkkdSize: appState.draftFile.size,
+          simulatedOcrTax: appState.draftFile.simulatedOcrTax,
+          ocrVerified: appState.draftOcrVerified,
+          ocrMessage: appState.draftOcrMessage
+        });
+      } else {
+        const target = suppliers.find((s) => s.code === appState.editingCode);
+        if (target) {
+          target.name = name;
+          target.categoryName = categoryName;
+          target.taxCode = taxCode;
+          target.address = address;
+          target.legalRep = legalRep;
+          target.contactName = contactName;
+          target.phone = phone;
+          target.email = email;
+          target.bankAccount = bankAccount;
+          target.bankName = bankName;
+          target.bankBranch = bankBranch;
+          target.bankHolder = bankHolder;
+          target.dkkdFile = appState.draftFile.name;
+          target.dkkdSize = appState.draftFile.size;
+          target.simulatedOcrTax = appState.draftFile.simulatedOcrTax;
+          target.ocrVerified = appState.draftOcrVerified;
+          target.ocrMessage = appState.draftOcrMessage;
+          target.approvalStatus = nextApproval;
+          if (submitForApproval) {
+            target.note = "";
+          }
+        }
+      }
+
+      closeSupplierModal();
+      renderTable();
+      showToast(
+        submitForApproval
+          ? "Đã gửi xét duyệt hồ sơ " + code + "."
+          : "Đã lưu hồ sơ " + code + " (Chưa gửi duyệt)."
+      );
+    }
+
+    function openConfirmModal({ title, message, requireLockReason, confirmLabel, onConfirm }) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      document.getElementById("btnConfirmOk").textContent = confirmLabel || "Xác nhận";
+
+      const lockGroup = document.getElementById("lockReasonGroup");
+      const lockInput = document.getElementById("lockReasonInput");
+      const lockError = document.getElementById("lockReasonError");
+      lockInput.value = "";
+      lockError.hidden = true;
+      lockGroup.hidden = !requireLockReason;
+
+      appState.confirmCallback = () => {
+        if (requireLockReason) {
+          const reason = lockInput.value.trim();
+          if (!reason) {
+            lockError.textContent = "Lỗi: Vui lòng nhập lý do khóa nhà cung cấp.";
+            lockError.hidden = false;
+            lockInput.focus();
+            return;
+          }
+          onConfirm(reason);
+        } else {
+          onConfirm("");
+        }
+        closeConfirmModal();
+      };
+
+      document.getElementById("confirmModalBackdrop").hidden = false;
+      if (requireLockReason) {
+        lockInput.focus();
+      }
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModalBackdrop").hidden = true;
+      appState.confirmCallback = null;
+    }
+
+    // Kịch bản Trợ lý AI bóc tách email & tự động mở Box Tạo mới Hồ sơ NCC
+    function runAiEmailDemo(promptText) {
+      const attachNote = appState.aiAttachedImageName
+        ? " [Tệp đính kèm: " + appState.aiAttachedImageName + "]"
+        : "";
+      appendChatMessage("user", promptText + attachNote);
+
+      document.getElementById("aiPromptInput").value = "";
+      appState.aiAttachedImageName = "";
+      document.getElementById("aiAttachInfo").hidden = true;
+
+      appendChatMessage(
+        "bot",
+        "Đã bóc tách thông tin từ email đối tác Công ty TNHH Công Nghệ Phương Nam (Loại NCC: Thiết bị CNTT, liên hệ và tài khoản ngân hàng). Bot RPA đang mở hộp thoại Tạo mới Hồ sơ NCC và điền sẵn dữ liệu. Vui lòng kéo thả ảnh Giấy ĐKKD và bấm OCR MST để đối chiếu trước khi gửi duyệt."
+      );
+
+      setTimeout(() => {
+        const aiExtractedDraft = {
+          code: generateNextSupplierCode(),
+          source: "INTERNAL",
+          name: "Công ty TNHH Công Nghệ Phương Nam",
+          categoryName: "Thiết bị CNTT",
+          taxCode: "",
+          address: "Số 210 Cộng Hòa, Quận Tân Bình, TP. Hồ Chí Minh",
+          legalRep: "Nguyễn Tấn Phát",
+          contactName: "Trần Minh Thư",
+          phone: "0909887766",
+          email: "b2b@phuongnamtech.vn",
+          bankAccount: "0181003492817",
+          bankName: "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+          bankBranch: "Chi nhánh Nam Sài Gòn",
+          bankHolder: "Công ty TNHH Công Nghệ Phương Nam",
+          dkkdFile: "",
+          dkkdSize: "",
+          simulatedOcrTax: "0317894512",
+          ocrVerified: false,
+          ocrMessage: "Chưa thực hiện đối chiếu OCR MST."
+        };
+
+        openSupplierModal(
+          "create",
+          aiExtractedDraft,
+          "Trợ lý AI IAProc đã điền sẵn thông tin từ email đối tác. Ô Mã số thuế đang để trống: vui lòng kéo thả ảnh Giấy ĐKKD và bấm OCR MST để kiểm tra đối chiếu trước khi xác nhận."
+        );
+      }, 450);
+    }
+
+    // Accordion Left Sidebar
+    document.getElementById("supplierAccordionBtn").addEventListener("click", function () {
+      const submenu = document.getElementById("supplierAccordionMenu");
+      const isExpanded = this.getAttribute("aria-expanded") === "true";
+      this.setAttribute("aria-expanded", String(!isExpanded));
+      this.classList.toggle("is-open", !isExpanded);
+      submenu.hidden = isExpanded;
+    });
+
+    // Đổi Vai trò demo
+    document.getElementById("roleSelector").addEventListener("change", function () {
+      appState.role = this.value;
+      closeRowActionMenu();
+      closeSupplierModal();
+      closeConfirmModal();
+      renderTable();
+    });
+
+    // Bộ lọc
+    function applyFilters() {
+      appState.filters.search = document.getElementById("searchInput").value;
+      appState.filters.category = document.getElementById("categoryFilter").value;
+      appState.filters.source = document.getElementById("sourceFilter").value;
+      appState.filters.activity = document.getElementById("activityFilter").value;
+      appState.filters.approval = document.getElementById("approvalFilter").value;
+      appState.filters.rank = document.getElementById("rankFilter").value;
+      renderTable();
+    }
+
+    document.getElementById("btnFilter").addEventListener("click", applyFilters);
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyFilters();
+    });
+    document.getElementById("btnReset").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("categoryFilter").value = "ALL";
+      document.getElementById("sourceFilter").value = "ALL";
+      document.getElementById("activityFilter").value = "ALL";
+      document.getElementById("approvalFilter").value = "ALL";
+      document.getElementById("rankFilter").value = "ALL";
+      applyFilters();
+    });
+
+    // Nút Tạo mới & nút mở/đóng Trợ lý AI
+    document.getElementById("btnCreateSupplier").addEventListener("click", () => {
+      if (!isFinanceRole()) return;
+      openSupplierModal("create", null, "");
+    });
+
+    document.getElementById("btnToggleAI").addEventListener("click", () => {
+      if (!isFinanceRole()) return;
+      const panel = document.getElementById("aiChatPanel");
+      panel.hidden = !panel.hidden;
+    });
+
+    document.getElementById("btnCloseAI").addEventListener("click", () => {
+      document.getElementById("aiChatPanel").hidden = true;
+    });
+
+    // Sự kiện khung chat AI
+    document.getElementById("btnQuickPromptDemo").addEventListener("click", () => {
+      runAiEmailDemo("Tạo hồ sơ từ email Công ty TNHH Công Nghệ Phương Nam, lĩnh vực Thiết bị CNTT.");
+    });
+
+    document.getElementById("btnAttachEmailImg").addEventListener("click", () => {
+      document.getElementById("aiImageInput").click();
+    });
+
+    document.getElementById("aiImageInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      appState.aiAttachedImageName = file.name;
+      document.getElementById("aiAttachName").textContent = "Ảnh email: " + file.name;
+      document.getElementById("aiAttachInfo").hidden = false;
+      e.target.value = "";
+    });
+
+    document.getElementById("btnRemoveAiAttach").addEventListener("click", () => {
+      appState.aiAttachedImageName = "";
+      document.getElementById("aiAttachInfo").hidden = true;
+    });
+
+    document.getElementById("btnSendAiPrompt").addEventListener("click", () => {
+      const prompt = document.getElementById("aiPromptInput").value.trim();
+      if (!prompt && !appState.aiAttachedImageName) {
+        showToast("Vui lòng nhập yêu cầu hoặc đính kèm ảnh email đối tác.");
+        return;
+      }
+      runAiEmailDemo(prompt || "Bóc tách thông tin từ ảnh chụp email đối tác đính kèm.");
+    });
+
+    // Xử lý hành động nghiệp vụ theo dòng hồ sơ
+    function handleSupplierRowAction(action, code) {
+      const item = suppliers.find((s) => s.code === code);
+      if (!item) return;
+
+      if (action === "view") {
+        openSupplierModal("view", item, "");
+      } else if (action === "edit") {
+        const portalHint =
+          item.source === "PORTAL" && !item.taxCode
+            ? "Hồ sơ PORTAL mới đồng bộ có sẵn tệp Giấy ĐKKD đính kèm. Vui lòng bấm OCR MST để trích xuất tự động và đối chiếu Mã số thuế."
+            : "";
+        openSupplierModal("edit", item, portalHint);
+      } else if (action === "submit") {
+        if (!item.taxCode || !item.ocrVerified) {
+          openSupplierModal(
+            "edit",
+            item,
+            "Hồ sơ chưa có Mã số thuế hoặc chưa đối chiếu OCR MST hợp lệ. Vui lòng chạy OCR MST trước khi gửi xét duyệt."
+          );
+          return;
+        }
+        openConfirmModal({
+          title: "Xác nhận gửi xét duyệt",
+          message: "Bạn có chắc chắn muốn gửi hồ sơ " + item.code + " (" + item.name + ") lên Cấp phê duyệt?",
+          requireLockReason: false,
+          confirmLabel: "Gửi xét duyệt",
+          onConfirm: () => {
+            item.approvalStatus = "Chờ xét duyệt";
+            item.note = "";
+            renderTable();
+            showToast("Đã gửi xét duyệt hồ sơ " + item.code + ".");
+          }
+        });
+      } else if (action === "recall") {
+        openConfirmModal({
+          title: "Xác nhận thu hồi hồ sơ",
+          message: "Bạn có chắc chắn muốn thu hồi hồ sơ " + item.code + " về trạng thái Chưa gửi duyệt để chỉnh sửa?",
+          requireLockReason: false,
+          confirmLabel: "Thu hồi",
+          onConfirm: () => {
+            item.approvalStatus = "Chưa gửi duyệt";
+            renderTable();
+            showToast("Đã thu hồi hồ sơ " + item.code + ".");
+          }
+        });
+      } else if (action === "delete") {
+        openConfirmModal({
+          title: "Xác nhận xóa hồ sơ",
+          message: "Bạn có chắc chắn muốn xóa hồ sơ chưa gửi duyệt " + item.code + " (" + item.name + ")?",
+          requireLockReason: false,
+          confirmLabel: "Xóa hồ sơ",
+          onConfirm: () => {
+            suppliers = suppliers.filter((s) => s.code !== item.code);
+            renderTable();
+            showToast("Đã xóa hồ sơ " + item.code + ".");
+          }
+        });
+      } else if (action === "lock") {
+        openConfirmModal({
+          title: "Khóa hồ sơ nhà cung cấp",
+          message: "Hồ sơ " + item.code + " (" + item.name + ") sẽ chuyển sang trạng thái Khóa và tạm ngừng giao dịch.",
+          requireLockReason: true,
+          confirmLabel: "Xác nhận khóa",
+          onConfirm: (reason) => {
+            item.activityStatus = "Khóa";
+            item.note = "Khóa: " + reason;
+            renderTable();
+            showToast("Đã khóa hồ sơ " + item.code + ".");
+          }
+        });
+      } else if (action === "unlock") {
+        openConfirmModal({
+          title: "Mở khóa hồ sơ nhà cung cấp",
+          message: "Bạn có chắc chắn muốn mở khóa hồ sơ " + item.code + " (" + item.name + ") trở lại trạng thái Đang hoạt động?",
+          requireLockReason: false,
+          confirmLabel: "Mở khóa",
+          onConfirm: () => {
+            item.activityStatus = "Đang hoạt động";
+            item.note = "";
+            renderTable();
+            showToast("Đã mở khóa hồ sơ " + item.code + ".");
+          }
+        });
+      }
+    }
+
+    // Sự kiện cột Thao tác trong bảng
+    document.getElementById("supplierTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const code = btn.dataset.code;
+      const item = suppliers.find((s) => s.code === code);
+      if (!item) return;
+
+      if (action === "toggle-menu") {
+        e.stopPropagation();
+        openRowActionMenu(btn, item);
+      } else {
+        handleSupplierRowAction(action, code);
+      }
+    });
+
+    // Sự kiện chọn mục trong Dropdown menu thao tác
+    document.getElementById("rowActionMenu").addEventListener("click", (e) => {
+      const menuBtn = e.target.closest("button[data-menu-action]");
+      if (!menuBtn) return;
+      const action = menuBtn.dataset.menuAction;
+      const code = menuBtn.dataset.code;
+      closeRowActionMenu();
+      handleSupplierRowAction(action, code);
+    });
+
+    // Tự động đóng Dropdown menu khi click ngoài, cuộn bảng hoặc thay đổi kích thước cửa sổ
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("rowActionMenu");
+      if (menu.hidden) return;
+      if (!menu.contains(e.target) && !e.target.closest('button[data-action="toggle-menu"]')) {
+        closeRowActionMenu();
+      }
+    });
+
+    document.getElementById("supplierTableWrap").addEventListener("scroll", closeRowActionMenu, { passive: true });
+    document.querySelector(".workspace").addEventListener("scroll", closeRowActionMenu, { passive: true });
+    window.addEventListener("resize", closeRowActionMenu);
+
+    // Sự kiện bên trong Modal Hồ sơ NCC
+    document.getElementById("btnCloseSupplierModalX").addEventListener("click", closeSupplierModal);
+    document.getElementById("btnCancelSupplierModal").addEventListener("click", closeSupplierModal);
+    document.getElementById("btnSaveDraft").addEventListener("click", () => saveSupplierForm(false));
+    document.getElementById("btnSaveAndSubmit").addEventListener("click", () => saveSupplierForm(true));
+
+    document.getElementById("btnOcrMst").addEventListener("click", runSimulatedOcrMst);
+    document.getElementById("btnOcrFromFile").addEventListener("click", runSimulatedOcrMst);
+
+    document.getElementById("fieldTaxCode").addEventListener("input", () => {
+      appState.draftOcrVerified = false;
+      appState.draftOcrMessage = "Mã số thuế đã thay đổi. Vui lòng bấm OCR MST để đối chiếu lại.";
+      renderOcrStatus(appState.draftOcrMessage, "");
+    });
+
+    // Kéo thả & chọn tệp ĐKKD
+    const dropZone = document.getElementById("uploadDropZone");
+    const dkkdInput = document.getElementById("dkkdFileInput");
+
+    document.getElementById("btnChooseDkkd").addEventListener("click", () => dkkdInput.click());
+    dkkdInput.addEventListener("change", (e) => {
+      handleDkkdFileSelected(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("is-dragover");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("is-dragover");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("is-dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleDkkdFileSelected(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Xem trước tệp ĐKKD đơn giản
+    document.getElementById("btnPreviewDkkd").addEventListener("click", () => {
+      const box = document.getElementById("filePreviewBox");
+      if (!box.hidden) {
+        box.hidden = true;
+        return;
+      }
+      const companyName = document.getElementById("fieldName").value || "Doanh nghiệp đăng ký";
+      const previewTax =
+        document.getElementById("fieldTaxCode").value.trim() ||
+        appState.draftFile.simulatedOcrTax ||
+        "0319001122";
+      box.innerHTML =
+        "<strong>Xem trước chứng từ:</strong> " + escapeHtml(appState.draftFile.name) +
+        "<br/>Nội dung trích yếu Giấy chứng nhận Đăng ký doanh nghiệp — Tên doanh nghiệp: " +
+        escapeHtml(companyName) +
+        " | Mã số doanh nghiệp / MST trên ảnh: <strong class=\"tabular\">" +
+        escapeHtml(previewTax) +
+        "</strong>.";
+      box.hidden = false;
+    });
+
+    // Sự kiện Modal Xác nhận / Khóa
+    document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirmModal);
+    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+      if (appState.confirmCallback) appState.confirmCallback();
+    });
+
+    // Đóng Dropdown / Modal bằng phím Escape hoặc click nền phủ
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("rowActionMenu").hidden) {
+        closeRowActionMenu();
+        return;
+      }
+      if (!document.getElementById("confirmModalBackdrop").hidden) {
+        closeConfirmModal();
+      } else if (!document.getElementById("supplierModalBackdrop").hidden) {
+        closeSupplierModal();
+      }
+    });
+
+    document.getElementById("supplierModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "supplierModalBackdrop") closeSupplierModal();
+    });
+    document.getElementById("confirmModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "confirmModalBackdrop") closeConfirmModal();
+    });
+
+    // Khởi tạo dữ liệu dropdown và bảng lần đầu
+    initCategoryDropdowns();
+    renderTable();
+  </script>
+</body>
+
+</html>

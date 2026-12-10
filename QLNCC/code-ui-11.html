@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Cổng thông tin Nhà cung cấp (External Supplier Portal)</title>
+  <style>
+    :root {
+      --color-primary: #004AC6;
+      --color-primary-hover: #003899;
+      --color-bg-surface: #FFFFFF;
+      --color-bg-subtle: #F9FAFB;
+      --color-ink: #111827;
+      --color-ink-muted: #374151;
+      --color-border: #D1D5DB;
+      --color-error: #DC2626;
+      --header-height: 60px;
+      --radius: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--color-ink);
+      background: var(--color-bg-subtle);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-ink);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* HEADER PORTAL ĐỘC LẬP (60PX, NỀN TRẮNG, VIỀN DƯỚI #111827) */
+    .portal-header {
+      height: var(--header-height);
+      background: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-ink);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .portal-brand {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.01em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .logged-company {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    /* VÙNG NỘI DUNG CĂN GIỮA */
+    .portal-main {
+      padding: 28px 16px 48px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .portal-card {
+      width: 100%;
+      max-width: 860px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .portal-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+    }
+
+    /* TIÊU ĐỀ & THÔNG BÁO */
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .view-title {
+      margin: 4px 0 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .notice-box {
+      padding: 12px 14px;
+      border: 1px solid var(--color-border);
+      border-left: 3px solid var(--color-primary);
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      font-size: 13px;
+    }
+
+    .error-box {
+      padding: 10px 14px;
+      border: 1px solid var(--color-error);
+      background: var(--color-bg-subtle);
+      color: var(--color-error);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .error-box.is-italic {
+      font-style: italic;
+    }
+
+    .req {
+      color: var(--color-error);
+      font-weight: 700;
+    }
+
+    .section-title {
+      margin: 6px 0 0 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    /* BIỂU MẪU 2 CỘT */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-input:disabled,
+    .form-select:disabled {
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      cursor: not-allowed;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    /* VÙNG TẢI TỆP ĐKKD */
+    .upload-zone {
+      border: 1px dashed var(--color-ink);
+      background: var(--color-bg-subtle);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .upload-zone.is-dragover {
+      border-style: solid;
+      border-color: var(--color-primary);
+      background: var(--color-bg-surface);
+    }
+
+    .file-info-bar {
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    /* NÚT BẤM */
+    .btn {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-ink);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-full {
+      width: 100%;
+      height: 42px;
+      font-size: 14px;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    /* TÓM TẮT TRONG VIEW 2 & VIEW 3 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      padding: 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      font-size: 13px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-strong {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .text-primary-strong {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .text-muted {
+      color: var(--color-ink-muted);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* HỘP THOẠI MODAL BOX */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .demo-accounts-note {
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      line-height: 1.5;
+    }
+
+    /* TOAST */
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 10px 14px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      border-left: 4px solid var(--color-primary);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 380px;
+    }
+
+    @media (max-width: 720px) {
+      .portal-header {
+        padding: 0 14px;
+      }
+
+      .portal-card {
+        padding: 18px;
+      }
+
+      .form-grid-2,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER PORTAL ĐỘC LẬP -->
+  <header class="portal-header">
+    <div class="portal-brand">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</div>
+    <div class="header-right">
+      <button type="button" id="btnOpenLogin" class="btn btn-primary">Đăng nhập</button>
+      <div id="loggedInBar" class="header-right" hidden>
+        <span id="headerCompanyName" class="logged-company"></span>
+        <button type="button" id="btnLogout" class="btn btn-sm">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <!-- VIEW 1: ĐĂNG KÝ BƯỚC 1 - THÔNG TIN DOANH NGHIỆP (KHÔNG CÓ Ô MÃ SỐ THUẾ) -->
+    <section id="viewStep1" class="portal-card" aria-labelledby="view1Title">
+      <div>
+        <div class="step-label">Bước 1 / 2 — Đăng ký trở thành Nhà cung cấp</div>
+        <h1 id="view1Title" class="view-title">Thông tin doanh nghiệp &amp; Chứng từ pháp lý</h1>
+      </div>
+
+      <div class="notice-box">
+        Nếu bạn đã có tài khoản, vui lòng nhấn nút <strong>Đăng nhập</strong> ở góc trên bên phải. Nếu bạn chưa có tài
+        khoản, hãy nhập đầy đủ thông tin doanh nghiệp dưới đây để đăng ký trở thành Nhà cung cấp.
+      </div>
+
+      <div id="step1ErrorBox" class="error-box" role="alert" hidden></div>
+
+      <form id="step1Form" style="display: flex; flex-direction: column; gap: 16px;" novalidate>
+        <h2 class="section-title">Thông tin chung &amp; Liên hệ giao dịch</h2>
+        <div class="form-grid-2">
+          <div class="form-field is-full">
+            <label for="regName">Tên nhà cung cấp (Tên pháp nhân đầy đủ trên ĐKKD) <span class="req">*</span></label>
+            <input type="text" id="regName" class="form-input"
+              placeholder="VD: Công ty TNHH Thương mại &amp; Dịch vụ ABC" required />
+          </div>
+          <div class="form-field">
+            <label for="regCategory">Loại nhà cung cấp <span class="req">*</span></label>
+            <select id="regCategory" class="form-select" required>
+              <option value="">-- Chọn loại nhà cung cấp --</option>
+              <option value="Thiết bị CNTT">Thiết bị CNTT</option>
+              <option value="Văn phòng phẩm">Văn phòng phẩm</option>
+              <option value="Xây dựng">Xây dựng</option>
+              <option value="Dịch vụ bảo trì">Dịch vụ bảo trì</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="regLegalRep">Người đại diện pháp luật <span class="req">*</span></label>
+            <input type="text" id="regLegalRep" class="form-input" placeholder="Nhập họ và tên người đại diện pháp luật"
+              required />
+          </div>
+          <div class="form-field is-full">
+            <label for="regAddress">Địa chỉ trụ sở chính <span class="req">*</span></label>
+            <input type="text" id="regAddress" class="form-input"
+              placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required />
+          </div>
+          <div class="form-field">
+            <label for="regContactName">Người liên hệ <span class="req">*</span></label>
+            <input type="text" id="regContactName" class="form-input" placeholder="Nhập họ và tên đầu mối liên hệ"
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regPhone">Số điện thoại giao dịch <span class="req">*</span></label>
+            <input type="text" id="regPhone" class="form-input" placeholder="VD: 0908123456" required />
+          </div>
+          <div class="form-field is-full">
+            <label for="regEmail">Email giao dịch <span class="req">*</span></label>
+            <input type="email" id="regEmail" class="form-input" placeholder="VD: kinhdoanh@doanhnghiep.vn" required />
+          </div>
+        </div>
+
+        <h2 class="section-title">Thông tin tài khoản ngân hàng thanh toán</h2>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="regBankAccount">Số tài khoản <span class="req">*</span></label>
+            <input type="text" id="regBankAccount" class="form-input" placeholder="Nhập số tài khoản doanh nghiệp"
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regBankName">Ngân hàng <span class="req">*</span></label>
+            <input type="text" id="regBankName" class="form-input" placeholder="VD: Vietcombank, BIDV, VietinBank..."
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regBankBranch">Chi nhánh <span class="req">*</span></label>
+            <input type="text" id="regBankBranch" class="form-input" placeholder="Nhập tên chi nhánh mở tài khoản"
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regBankHolder">Người thụ hưởng <span class="req">*</span></label>
+            <input type="text" id="regBankHolder" class="form-input" placeholder="Tên chủ tài khoản doanh nghiệp"
+              required />
+          </div>
+        </div>
+
+        <h2 class="section-title">Giấy chứng nhận đăng ký doanh nghiệp (ĐKKD) <span class="req">*</span></h2>
+        <div id="regDropZone" class="upload-zone">
+          <div>
+            <strong>Kéo thả tệp Giấy chứng nhận ĐKKD vào đây</strong> hoặc chọn tệp từ máy tính.
+            <div class="field-hint">Chấp nhận định dạng PDF, JPG, PNG — dung lượng tối đa 15MB. Bộ phận Tài chính sẽ
+              thực hiện trích xuất OCR MST từ tệp này.</div>
+          </div>
+          <input type="file" id="regDkkdInput" accept=".pdf,.jpg,.jpeg,.png" hidden />
+          <button type="button" id="btnChooseRegDkkd" class="btn btn-sm">Chọn tệp ĐKKD</button>
+        </div>
+        <div id="regFileInfoBar" class="file-info-bar" hidden>
+          <div>
+            <span>Tệp đã chọn: </span>
+            <strong id="regFileName"></strong>
+            <span id="regFileSize" class="text-muted"></span>
+          </div>
+          <button type="button" id="btnRemoveRegFile" class="btn btn-sm">Gỡ tệp</button>
+        </div>
+
+        <div style="margin-top: 6px;">
+          <button type="button" id="btnGoStep2" class="btn btn-primary btn-full">Đăng ký Nhà cung cấp</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: ĐĂNG KÝ BƯỚC 2 - THIẾT LẬP TÀI KHOẢN PORTAL -->
+    <section id="viewStep2" class="portal-card" aria-labelledby="view2Title" hidden>
+      <div>
+        <button type="button" id="btnBackStep1" class="btn btn-sm">Quay lại chỉnh sửa thông tin doanh nghiệp</button>
+      </div>
+
+      <div>
+        <div class="step-label">Bước 2 / 2 — Thiết lập tài khoản Portal</div>
+        <h1 id="view2Title" class="view-title">Tạo tài khoản đăng nhập Cổng thông tin Nhà cung cấp</h1>
+      </div>
+
+      <div id="step2Summary" class="summary-grid"></div>
+      <div id="step2ErrorBox" class="error-box" role="alert" hidden></div>
+
+      <form id="step2Form" style="display: flex; flex-direction: column; gap: 14px;" novalidate>
+        <div class="form-field">
+          <label for="regUsername">Tên đăng nhập (Username) <span class="req">*</span></label>
+          <input type="text" id="regUsername" class="form-input" placeholder="VD: tencongty (viết liền không dấu)"
+            required />
+          <div class="field-hint">Tên đăng nhập không được trùng với tài khoản đã tồn tại trên hệ thống.</div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="regPassword">Mật khẩu (Password) <span class="req">*</span></label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Tối thiểu 6 ký tự" required />
+          </div>
+          <div class="form-field">
+            <label for="regConfirmPassword">Nhập lại mật khẩu <span class="req">*</span></label>
+            <input type="password" id="regConfirmPassword" class="form-input"
+              placeholder="Nhập lại mật khẩu giống ô bên cạnh" required />
+          </div>
+        </div>
+        <div style="margin-top: 6px;">
+          <button type="button" id="btnConfirmRegister" class="btn btn-primary btn-full">Xác nhận đăng ký Nhà cung
+            cấp</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 3: TRANG HỒ SƠ DOANH NGHIỆP SAU KHI ĐĂNG NHẬP THÀNH CÔNG -->
+    <section id="viewProfile" class="portal-card" aria-labelledby="view3Title" hidden>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <div class="step-label">Hồ sơ Nhà cung cấp hiện hành</div>
+          <h1 id="view3Title" class="view-title">Thông tin doanh nghiệp đã xác thực</h1>
+        </div>
+        <button type="button" id="btnStartEditProfile" class="btn btn-primary">Đề nghị cập nhật thông tin</button>
+      </div>
+
+      <div id="profileStatusSummary" class="summary-grid"></div>
+      <div id="profilePendingUpdateNotice" class="notice-box" hidden>
+        Yêu cầu cập nhật thông tin gần nhất của doanh nghiệp đã được gửi tới Bộ phận Tài chính để kiểm tra trước khi có
+        hiệu lực.
+      </div>
+      <div id="profileErrorBox" class="error-box" role="alert" hidden></div>
+
+      <h2 class="section-title">Thông tin chung &amp; Liên hệ giao dịch</h2>
+      <div class="form-grid-2">
+        <div class="form-field">
+          <label for="profCode">Mã nhà cung cấp</label>
+          <input type="text" id="profCode" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profTaxCode">Mã số thuế (đã đối chiếu OCR MST)</label>
+          <input type="text" id="profTaxCode" class="form-input" disabled />
+        </div>
+        <div class="form-field is-full">
+          <label for="profName">Tên nhà cung cấp <span class="req">*</span></label>
+          <input type="text" id="profName" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profCategory">Loại nhà cung cấp <span class="req">*</span></label>
+          <select id="profCategory" class="form-select" disabled>
+            <option value="Thiết bị CNTT">Thiết bị CNTT</option>
+            <option value="Văn phòng phẩm">Văn phòng phẩm</option>
+            <option value="Xây dựng">Xây dựng</option>
+            <option value="Dịch vụ bảo trì">Dịch vụ bảo trì</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="profLegalRep">Người đại diện pháp luật <span class="req">*</span></label>
+          <input type="text" id="profLegalRep" class="form-input" disabled />
+        </div>
+        <div class="form-field is-full">
+          <label for="profAddress">Địa chỉ trụ sở chính <span class="req">*</span></label>
+          <input type="text" id="profAddress" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profContactName">Người liên hệ <span class="req">*</span></label>
+          <input type="text" id="profContactName" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profPhone">Số điện thoại giao dịch <span class="req">*</span></label>
+          <input type="text" id="profPhone" class="form-input" disabled />
+        </div>
+        <div class="form-field is-full">
+          <label for="profEmail">Email giao dịch <span class="req">*</span></label>
+          <input type="email" id="profEmail" class="form-input" disabled />
+        </div>
+      </div>
+
+      <h2 class="section-title">Thông tin tài khoản ngân hàng thanh toán</h2>
+      <div class="form-grid-2">
+        <div class="form-field">
+          <label for="profBankAccount">Số tài khoản <span class="req">*</span></label>
+          <input type="text" id="profBankAccount" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profBankName">Ngân hàng <span class="req">*</span></label>
+          <input type="text" id="profBankName" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profBankBranch">Chi nhánh <span class="req">*</span></label>
+          <input type="text" id="profBankBranch" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profBankHolder">Người thụ hưởng <span class="req">*</span></label>
+          <input type="text" id="profBankHolder" class="form-input" disabled />
+        </div>
+      </div>
+
+      <h2 class="section-title">Chứng từ pháp lý hiện tại (Giấy chứng nhận ĐKKD)</h2>
+      <div class="file-info-bar">
+        <div>
+          <span>Tệp hiện hành: </span>
+          <strong id="profDkkdName"></strong>
+          <span id="profDkkdSize" class="text-muted"></span>
+        </div>
+        <div id="profUploadAction" hidden>
+          <input type="file" id="profDkkdInput" accept=".pdf,.jpg,.jpeg,.png" hidden />
+          <button type="button" id="btnUploadNewDkkd" class="btn btn-sm">Tải tệp ĐKKD mới</button>
+        </div>
+      </div>
+
+      <div id="profileEditFooter" class="actions-row" hidden>
+        <button type="button" id="btnCancelEditProfile" class="btn">Hủy</button>
+        <button type="button" id="btnSubmitProfileUpdate" class="btn btn-primary">Gửi yêu cầu cập nhật</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portal-footer">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</footer>
+
+  <!-- MODAL ĐĂNG NHẬP -->
+  <div id="loginModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle"
+    hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="loginModalTitle" class="modal-title">Đăng nhập Cổng thông tin Nhà cung cấp</h2>
+        <button type="button" id="btnCloseLoginX" class="btn btn-sm">Đóng</button>
+      </div>
+      <form id="loginForm" class="modal-body" novalidate>
+        <div id="loginErrorBox" class="error-box" role="alert" hidden></div>
+        <div class="form-field">
+          <label for="loginUsername">Tên đăng nhập (Username) <span class="req">*</span></label>
+          <input type="text" id="loginUsername" class="form-input" placeholder="Nhập tên đăng nhập" required />
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">Mật khẩu (Password) <span class="req">*</span></label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Nhập mật khẩu" required />
+        </div>
+        <div class="demo-accounts-note">
+          <strong>Tài khoản demo kiểm thử:</strong><br />
+          - Đã duyệt (Đang hoạt động): <strong class="tabular">saoviet</strong> / <strong
+            class="tabular">123456</strong><br />
+          - Chờ duyệt (Chưa kích hoạt): <strong class="tabular">phuongnam</strong> / <strong
+            class="tabular">123456</strong>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
+          <button type="button" id="btnCancelLogin" class="btn">Hủy</button>
+          <button type="submit" id="btnSubmitLogin" class="btn btn-primary">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL THÔNG BÁO / XÁC NHẬN CHUNG -->
+  <div id="dialogModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="dialogModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="dialogModalTitle" class="modal-title">Thông báo</h2>
+      </div>
+      <div id="dialogModalBody" class="modal-body"></div>
+      <div id="dialogModalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU
+    // =========================================================================
+    const portalAccounts = [
+      {
+        username: "saoviet",
+        password: "123456",
+        activityStatus: "Đang hoạt động",
+        supplierCode: "NCC-2026-007",
+        taxCode: "0317223344",
+        rankLabel: "Hạng A (90.5)",
+        name: "Công ty TNHH Giải pháp Phần mềm Sao Việt",
+        categoryName: "Thiết bị CNTT",
+        address: "Tầng 9, Tòa nhà Viettel Complex, Quận 10, TP. Hồ Chí Minh",
+        legalRep: "Phan Gia Huy",
+        contactName: "Đinh Quỳnh Nhi",
+        phone: "0902556677",
+        email: "hopdong@saovietsoft.vn",
+        bankAccount: "104598273610",
+        bankName: "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+        bankBranch: "Chi nhánh Kỳ Đồng",
+        bankHolder: "Công ty TNHH Giải pháp Phần mềm Sao Việt",
+        dkkdFile: "GPKD_SaoViet_2026.pdf",
+        dkkdSize: "2.2 MB",
+        hasPendingUpdate: false
+      },
+      {
+        username: "phuongnam",
+        password: "123456",
+        activityStatus: "Chưa kích hoạt",
+        supplierCode: "",
+        taxCode: "",
+        rankLabel: "Chưa xếp hạng",
+        name: "Công ty TNHH Công Nghệ Phương Nam",
+        categoryName: "Thiết bị CNTT",
+        address: "Số 210 Cộng Hòa, Quận Tân Bình, TP. Hồ Chí Minh",
+        legalRep: "Nguyễn Tấn Phát",
+        contactName: "Trần Minh Thư",
+        phone: "0909887766",
+        email: "b2b@phuongnamtech.vn",
+        bankAccount: "0181003492817",
+        bankName: "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+        bankBranch: "Chi nhánh Nam Sài Gòn",
+        bankHolder: "Công ty TNHH Công Nghệ Phương Nam",
+        dkkdFile: "GPKD_PhuongNam.pdf",
+        dkkdSize: "1.9 MB",
+        hasPendingUpdate: false
+      }
+    ];
+
+    const appState = {
+      currentView: "step1", // "step1" | "step2" | "profile"
+      loggedInUser: null,
+      isEditingProfile: false,
+      regDraft: {
+        name: "",
+        categoryName: "",
+        address: "",
+        legalRep: "",
+        contactName: "",
+        phone: "",
+        email: "",
+        bankAccount: "",
+        bankName: "",
+        bankBranch: "",
+        bankHolder: "",
+        dkkdFile: "",
+        dkkdSize: ""
+      },
+      profileNewFile: null
+    };
+
+    // =========================================================================
+    // 2. HÀM RENDER GIAO DIỆN
+    // =========================================================================
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      box.textContent = message;
+      box.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.hidden = true;
+      }, 3200);
+    }
+
+    function renderHeader() {
+      const btnLogin = document.getElementById("btnOpenLogin");
+      const loggedBar = document.getElementById("loggedInBar");
+
+      if (appState.loggedInUser) {
+        btnLogin.hidden = true;
+        loggedBar.hidden = false;
+        document.getElementById("headerCompanyName").textContent = appState.loggedInUser.name;
+      } else {
+        btnLogin.hidden = false;
+        loggedBar.hidden = true;
+      }
+    }
+
+    function renderViews() {
+      renderHeader();
+      document.getElementById("viewStep1").hidden = appState.currentView !== "step1";
+      document.getElementById("viewStep2").hidden = appState.currentView !== "step2";
+      document.getElementById("viewProfile").hidden = appState.currentView !== "profile";
+
+      if (appState.currentView === "step2") {
+        renderStep2Summary();
+      } else if (appState.currentView === "profile") {
+        renderProfileView();
+      }
+    }
+
+    function renderRegFileBar() {
+      const bar = document.getElementById("regFileInfoBar");
+      if (appState.regDraft.dkkdFile) {
+        document.getElementById("regFileName").textContent = appState.regDraft.dkkdFile;
+        document.getElementById("regFileSize").textContent = " (" + appState.regDraft.dkkdSize + ")";
+        bar.hidden = false;
+      } else {
+        bar.hidden = true;
+      }
+    }
+
+    function renderStep2Summary() {
+      const d = appState.regDraft;
+      document.getElementById("step2Summary").innerHTML = `
+        <div><strong>Tên doanh nghiệp:</strong> ${escapeHtml(d.name)}</div>
+        <div><strong>Loại nhà cung cấp:</strong> ${escapeHtml(d.categoryName)}</div>
+        <div><strong>Email giao dịch:</strong> ${escapeHtml(d.email)}</div>
+        <div><strong>Tệp ĐKKD đính kèm:</strong> ${escapeHtml(d.dkkdFile)} (${escapeHtml(d.dkkdSize)})</div>
+      `;
+    }
+
+    function renderProfileView() {
+      const u = appState.loggedInUser;
+      if (!u) return;
+
+      document.getElementById("profileStatusSummary").innerHTML = `
+        <div><strong>Mã nhà cung cấp:</strong> <span class="tabular text-strong">${escapeHtml(u.supplierCode)}</span></div>
+        <div><strong>Trạng thái hoạt động:</strong> <span class="text-primary-strong">${escapeHtml(u.activityStatus)}</span></div>
+        <div><strong>Mã số thuế (OCR MST):</strong> <span class="tabular text-strong">${escapeHtml(u.taxCode)}</span></div>
+        <div><strong>Hạng (Điểm):</strong> <span class="tabular text-strong">${escapeHtml(u.rankLabel)}</span></div>
+      `;
+
+      document.getElementById("profCode").value = u.supplierCode;
+      document.getElementById("profTaxCode").value = u.taxCode;
+      document.getElementById("profName").value = u.name;
+      document.getElementById("profCategory").value = u.categoryName;
+      document.getElementById("profLegalRep").value = u.legalRep;
+      document.getElementById("profAddress").value = u.address;
+      document.getElementById("profContactName").value = u.contactName;
+      document.getElementById("profPhone").value = u.phone;
+      document.getElementById("profEmail").value = u.email;
+      document.getElementById("profBankAccount").value = u.bankAccount;
+      document.getElementById("profBankName").value = u.bankName;
+      document.getElementById("profBankBranch").value = u.bankBranch;
+      document.getElementById("profBankHolder").value = u.bankHolder;
+
+      const fileName = appState.profileNewFile ? appState.profileNewFile.name : u.dkkdFile;
+      const fileSize = appState.profileNewFile ? appState.profileNewFile.size : u.dkkdSize;
+      document.getElementById("profDkkdName").textContent = fileName;
+      document.getElementById("profDkkdSize").textContent = fileSize ? " (" + fileSize + ")" : "";
+
+      const editableIds = [
+        "profName", "profCategory", "profLegalRep", "profAddress",
+        "profContactName", "profPhone", "profEmail",
+        "profBankAccount", "profBankName", "profBankBranch", "profBankHolder"
+      ];
+      editableIds.forEach((id) => {
+        document.getElementById(id).disabled = !appState.isEditingProfile;
+      });
+
+      document.getElementById("btnStartEditProfile").hidden = appState.isEditingProfile;
+      document.getElementById("profUploadAction").hidden = !appState.isEditingProfile;
+      document.getElementById("profileEditFooter").hidden = !appState.isEditingProfile;
+      document.getElementById("profilePendingUpdateNotice").hidden = !u.hasPendingUpdate;
+      document.getElementById("profileErrorBox").hidden = true;
+    }
+
+    function openDialogModal({ title, message, primaryLabel, cancelLabel, onPrimary }) {
+      document.getElementById("dialogModalTitle").textContent = title;
+      document.getElementById("dialogModalBody").textContent = message;
+
+      const footer = document.getElementById("dialogModalFooter");
+      footer.innerHTML = "";
+
+      if (cancelLabel) {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn";
+        cancelBtn.textContent = cancelLabel;
+        cancelBtn.addEventListener("click", closeDialogModal);
+        footer.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "btn btn-primary";
+      okBtn.textContent = primaryLabel || "Đóng";
+      okBtn.addEventListener("click", () => {
+        closeDialogModal();
+        if (onPrimary) onPrimary();
+      });
+      footer.appendChild(okBtn);
+
+      document.getElementById("dialogModalBackdrop").hidden = false;
+    }
+
+    function closeDialogModal() {
+      document.getElementById("dialogModalBackdrop").hidden = true;
+    }
+
+    // =========================================================================
+    // 3. XỬ LÝ SỰ KIỆN & MODAL
+    // =========================================================================
+    function validateDkkdFile(file) {
+      if (!file) return "Vui lòng chọn tệp Giấy chứng nhận ĐKKD.";
+      if (!/\.(pdf|jpg|jpeg|png)$/i.test(file.name)) {
+        return "Lỗi: Tệp ĐKKD chỉ chấp nhận định dạng PDF, JPG hoặc PNG.";
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        return "Lỗi: Dung lượng tệp ĐKKD vượt quá giới hạn 15MB.";
+      }
+      return "";
+    }
+
+    function handleRegFile(file) {
+      const errorBox = document.getElementById("step1ErrorBox");
+      const err = validateDkkdFile(file);
+      if (err) {
+        errorBox.textContent = err;
+        errorBox.hidden = false;
+        return;
+      }
+      errorBox.hidden = true;
+      appState.regDraft.dkkdFile = file.name;
+      appState.regDraft.dkkdSize = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+      renderRegFileBar();
+    }
+
+    // Kéo thả & chọn tệp ĐKKD ở View 1
+    const regDropZone = document.getElementById("regDropZone");
+    const regDkkdInput = document.getElementById("regDkkdInput");
+
+    document.getElementById("btnChooseRegDkkd").addEventListener("click", () => regDkkdInput.click());
+    regDkkdInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) handleRegFile(e.target.files[0]);
+      e.target.value = "";
+    });
+    regDropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      regDropZone.classList.add("is-dragover");
+    });
+    regDropZone.addEventListener("dragleave", () => regDropZone.classList.remove("is-dragover"));
+    regDropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      regDropZone.classList.remove("is-dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleRegFile(e.dataTransfer.files[0]);
+      }
+    });
+    document.getElementById("btnRemoveRegFile").addEventListener("click", () => {
+      appState.regDraft.dkkdFile = "";
+      appState.regDraft.dkkdSize = "";
+      renderRegFileBar();
+    });
+
+    // Nút chuyển từ View 1 -> View 2
+    document.getElementById("btnGoStep2").addEventListener("click", () => {
+      const errorBox = document.getElementById("step1ErrorBox");
+      const d = appState.regDraft;
+
+      d.name = document.getElementById("regName").value.trim();
+      d.categoryName = document.getElementById("regCategory").value;
+      d.legalRep = document.getElementById("regLegalRep").value.trim();
+      d.address = document.getElementById("regAddress").value.trim();
+      d.contactName = document.getElementById("regContactName").value.trim();
+      d.phone = document.getElementById("regPhone").value.trim();
+      d.email = document.getElementById("regEmail").value.trim();
+      d.bankAccount = document.getElementById("regBankAccount").value.trim();
+      d.bankName = document.getElementById("regBankName").value.trim();
+      d.bankBranch = document.getElementById("regBankBranch").value.trim();
+      d.bankHolder = document.getElementById("regBankHolder").value.trim();
+
+      if (
+        !d.name || !d.categoryName || !d.legalRep || !d.address ||
+        !d.contactName || !d.phone || !d.email ||
+        !d.bankAccount || !d.bankName || !d.bankBranch || !d.bankHolder
+      ) {
+        errorBox.textContent = "Lỗi: Vui lòng nhập đầy đủ tất cả các trường thông tin doanh nghiệp và tài khoản ngân hàng bắt buộc (*).";
+        errorBox.hidden = false;
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) {
+        errorBox.textContent = "Lỗi: Email giao dịch không đúng định dạng.";
+        errorBox.hidden = false;
+        document.getElementById("regEmail").focus();
+        return;
+      }
+
+      if (!d.dkkdFile) {
+        errorBox.textContent = "Lỗi: Vui lòng đính kèm tệp Giấy chứng nhận đăng ký doanh nghiệp (ĐKKD).";
+        errorBox.hidden = false;
+        return;
+      }
+
+      errorBox.hidden = true;
+      document.getElementById("step2ErrorBox").hidden = true;
+      appState.currentView = "step2";
+      renderViews();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+
+    // Quay lại View 1 từ View 2
+    document.getElementById("btnBackStep1").addEventListener("click", () => {
+      appState.currentView = "step1";
+      renderViews();
+    });
+
+    // Xác nhận đăng ký ở View 2
+    document.getElementById("btnConfirmRegister").addEventListener("click", () => {
+      const errorBox = document.getElementById("step2ErrorBox");
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirmPwd = document.getElementById("regConfirmPassword").value;
+
+      if (!username) {
+        errorBox.textContent = "Lỗi: Vui lòng nhập Tên đăng nhập (Username).";
+        errorBox.hidden = false;
+        document.getElementById("regUsername").focus();
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9._-]+$/.test(username)) {
+        errorBox.textContent = "Lỗi: Tên đăng nhập chỉ được chứa chữ không dấu, chữ số, dấu chấm, gạch ngang hoặc gạch dưới.";
+        errorBox.hidden = false;
+        document.getElementById("regUsername").focus();
+        return;
+      }
+
+      const exists = portalAccounts.some(
+        (acc) => acc.username.toLowerCase() === username.toLowerCase()
+      );
+      if (exists) {
+        errorBox.textContent = "Lỗi: Tên đăng nhập \"" + username + "\" đã tồn tại trên hệ thống. Vui lòng chọn tên khác.";
+        errorBox.hidden = false;
+        document.getElementById("regUsername").focus();
+        return;
+      }
+
+      if (password.length < 6) {
+        errorBox.textContent = "Lỗi: Mật khẩu phải có tối thiểu 6 ký tự.";
+        errorBox.hidden = false;
+        document.getElementById("regPassword").focus();
+        return;
+      }
+
+      if (password !== confirmPwd) {
+        errorBox.textContent = "Lỗi: Mật khẩu nhập lại không khớp.";
+        errorBox.hidden = false;
+        document.getElementById("regConfirmPassword").focus();
+        return;
+      }
+
+      errorBox.hidden = true;
+
+      // Lưu tài khoản mới vào mảng mock data với trạng thái Chưa kích hoạt
+      portalAccounts.push({
+        username,
+        password,
+        activityStatus: "Chưa kích hoạt",
+        supplierCode: "",
+        taxCode: "",
+        rankLabel: "Chưa xếp hạng",
+        ...appState.regDraft,
+        hasPendingUpdate: false
+      });
+
+      openDialogModal({
+        title: "Đăng ký Nhà cung cấp thành công",
+        message:
+          "Hồ sơ đăng ký đã được gửi tới Bộ phận Tài chính để kiểm tra, trích xuất OCR Mã số thuế và trình phê duyệt. Tài khoản của bạn sẽ được kích hoạt sau khi hồ sơ được phê duyệt.",
+        primaryLabel: "Quay lại trang đầu",
+        onPrimary: () => {
+          document.getElementById("step1Form").reset();
+          document.getElementById("step2Form").reset();
+          appState.regDraft = {
+            name: "", categoryName: "", address: "", legalRep: "", contactName: "",
+            phone: "", email: "", bankAccount: "", bankName: "", bankBranch: "",
+            bankHolder: "", dkkdFile: "", dkkdSize: ""
+          };
+          renderRegFileBar();
+          appState.currentView = "step1";
+          renderViews();
+        }
+      });
+    });
+
+    // MODAL ĐĂNG NHẬP
+    function openLoginModal() {
+      document.getElementById("loginForm").reset();
+      const loginErrorBox = document.getElementById("loginErrorBox");
+      loginErrorBox.hidden = true;
+      loginErrorBox.classList.remove("is-italic");
+      document.getElementById("loginModalBackdrop").hidden = false;
+      document.getElementById("loginUsername").focus();
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModalBackdrop").hidden = true;
+    }
+
+    document.getElementById("btnOpenLogin").addEventListener("click", openLoginModal);
+    document.getElementById("btnCloseLoginX").addEventListener("click", closeLoginModal);
+    document.getElementById("btnCancelLogin").addEventListener("click", closeLoginModal);
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errorBox = document.getElementById("loginErrorBox");
+      errorBox.classList.remove("is-italic");
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!username || !password) {
+        errorBox.textContent = "Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      const account = portalAccounts.find(
+        (acc) => acc.username.toLowerCase() === username.toLowerCase()
+      );
+
+      if (!account) {
+        errorBox.textContent = "Không tìm thấy nhà cung cấp.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      if (account.password !== password) {
+        errorBox.textContent = "Mật khẩu không chính xác.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      if (account.activityStatus === "Chưa kích hoạt") {
+        errorBox.classList.add("is-italic");
+        errorBox.textContent =
+          "Tài khoản chưa được kích hoạt. Vui lòng chờ Bộ phận Tài chính và Cấp phê duyệt xử lý hồ sơ.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      // Đăng nhập thành công -> chuyển sang View 3
+      closeLoginModal();
+      appState.loggedInUser = account;
+      appState.isEditingProfile = false;
+      appState.profileNewFile = null;
+      appState.currentView = "profile";
+      renderViews();
+      showToast("Đăng nhập thành công: " + account.name);
+    });
+
+    // Đăng xuất
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      appState.loggedInUser = null;
+      appState.isEditingProfile = false;
+      appState.profileNewFile = null;
+      appState.currentView = "step1";
+      renderViews();
+      showToast("Đã đăng xuất khỏi Cổng thông tin Nhà cung cấp.");
+    });
+
+    // VIEW 3: ĐỀ NGHỊ CẬP NHẬT THÔNG TIN
+    document.getElementById("btnStartEditProfile").addEventListener("click", () => {
+      appState.isEditingProfile = true;
+      appState.profileNewFile = null;
+      renderProfileView();
+    });
+
+    document.getElementById("btnCancelEditProfile").addEventListener("click", () => {
+      appState.isEditingProfile = false;
+      appState.profileNewFile = null;
+      renderProfileView();
+    });
+
+    const profDkkdInput = document.getElementById("profDkkdInput");
+    document.getElementById("btnUploadNewDkkd").addEventListener("click", () => profDkkdInput.click());
+    profDkkdInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const err = validateDkkdFile(file);
+      const errorBox = document.getElementById("profileErrorBox");
+      if (err) {
+        errorBox.textContent = err;
+        errorBox.hidden = false;
+        return;
+      }
+      errorBox.hidden = true;
+      appState.profileNewFile = {
+        name: file.name,
+        size: (file.size / (1024 * 1024)).toFixed(2) + " MB"
+      };
+      document.getElementById("profDkkdName").textContent = appState.profileNewFile.name;
+      document.getElementById("profDkkdSize").textContent = " (" + appState.profileNewFile.size + ")";
+    });
+
+    document.getElementById("btnSubmitProfileUpdate").addEventListener("click", () => {
+      const errorBox = document.getElementById("profileErrorBox");
+      const name = document.getElementById("profName").value.trim();
+      const categoryName = document.getElementById("profCategory").value;
+      const legalRep = document.getElementById("profLegalRep").value.trim();
+      const address = document.getElementById("profAddress").value.trim();
+      const contactName = document.getElementById("profContactName").value.trim();
+      const phone = document.getElementById("profPhone").value.trim();
+      const email = document.getElementById("profEmail").value.trim();
+      const bankAccount = document.getElementById("profBankAccount").value.trim();
+      const bankName = document.getElementById("profBankName").value.trim();
+      const bankBranch = document.getElementById("profBankBranch").value.trim();
+      const bankHolder = document.getElementById("profBankHolder").value.trim();
+
+      if (
+        !name || !categoryName || !legalRep || !address ||
+        !contactName || !phone || !email ||
+        !bankAccount || !bankName || !bankBranch || !bankHolder
+      ) {
+        errorBox.textContent = "Lỗi: Vui lòng không để trống các trường thông tin bắt buộc (*).";
+        errorBox.hidden = false;
+        return;
+      }
+
+      errorBox.hidden = true;
+      openDialogModal({
+        title: "Xác nhận gửi yêu cầu cập nhật",
+        message:
+          "Bản cập nhật thông tin doanh nghiệp và chứng từ đính kèm sẽ được chuyển về Bộ phận Tài chính kiểm tra trước khi chính thức có hiệu lực. Bạn có chắc chắn muốn gửi yêu cầu?",
+        cancelLabel: "Hủy",
+        primaryLabel: "Xác nhận gửi",
+        onPrimary: () => {
+          const u = appState.loggedInUser;
+          u.name = name;
+          u.categoryName = categoryName;
+          u.legalRep = legalRep;
+          u.address = address;
+          u.contactName = contactName;
+          u.phone = phone;
+          u.email = email;
+          u.bankAccount = bankAccount;
+          u.bankName = bankName;
+          u.bankBranch = bankBranch;
+          u.bankHolder = bankHolder;
+          if (appState.profileNewFile) {
+            u.dkkdFile = appState.profileNewFile.name;
+            u.dkkdSize = appState.profileNewFile.size;
+          }
+          u.hasPendingUpdate = true;
+          appState.isEditingProfile = false;
+          appState.profileNewFile = null;
+          renderViews();
+          showToast("Đã gửi yêu cầu cập nhật thông tin tới Bộ phận Tài chính.");
+        }
+      });
+    });
+
+    // Đóng Modal bằng phím Escape hoặc click nền phủ
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("dialogModalBackdrop").hidden) {
+        closeDialogModal();
+      } else if (!document.getElementById("loginModalBackdrop").hidden) {
+        closeLoginModal();
+      }
+    });
+
+    document.getElementById("loginModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "loginModalBackdrop") closeLoginModal();
+    });
+    document.getElementById("dialogModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "dialogModalBackdrop") closeDialogModal();
+    });
+
+    // Khởi tạo giao diện lần đầu
+    renderViews();
+  </script>
+</body>
+
+</html>

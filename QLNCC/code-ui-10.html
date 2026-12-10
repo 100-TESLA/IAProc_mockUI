@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Đánh giá &amp; Xếp hạng Nhà cung cấp</title>
+  <style>
+    :root {
+      --color-primary: #004AC6;
+      --color-primary-hover: #003899;
+      --color-bg-surface: #FFFFFF;
+      --color-bg-subtle: #F9FAFB;
+      --color-ink: #111827;
+      --color-ink-muted: #374151;
+      --color-border: #D1D5DB;
+      --color-error: #DC2626;
+      --color-sidebar-hover: #1F2937;
+      --sidebar-width: 230px;
+      --header-height: 56px;
+      --radius: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--color-ink);
+      background: var(--color-bg-surface);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-ink);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* KHUNG LAYOUT 2 CỘT */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--color-ink);
+      color: var(--color-bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--color-ink);
+      user-select: none;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      height: var(--header-height);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+    }
+
+    .nav-item,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      color: var(--color-border);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item:focus-visible,
+    .nav-accordion-btn:hover,
+    .nav-accordion-btn:focus-visible {
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .nav-accordion-btn.is-open {
+      color: var(--color-bg-surface);
+      font-weight: 600;
+    }
+
+    .accordion-chevron {
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-accordion-btn[aria-expanded="false"] .accordion-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .nav-submenu {
+      display: flex;
+      flex-direction: column;
+      background: #0B1120;
+      border-top: 1px solid #1F2937;
+      border-bottom: 1px solid #1F2937;
+    }
+
+    .nav-subitem {
+      display: block;
+      padding: 9px 16px 9px 28px;
+      color: #CBD5E1;
+      background: transparent;
+      text-decoration: none;
+      font-size: 13px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-subitem:hover,
+    .nav-subitem:focus-visible {
+      background: #1E293B;
+      color: #FFFFFF;
+      border-left-color: #60A5FA;
+    }
+
+    .nav-subitem.is-active {
+      border-left-color: #3B82F6;
+      background: #132B52;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-ink-muted);
+      text-align: center;
+      font-size: 12px;
+      color: var(--color-border);
+      flex-shrink: 0;
+    }
+
+    /* VÙNG NỘI DUNG CHÍNH */
+    .main-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--color-bg-surface);
+    }
+
+    /* TOP HEADER */
+    .top-header {
+      height: var(--header-height);
+      min-height: var(--header-height);
+      padding: 0 20px;
+      background: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb strong {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-controls label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .role-select {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      margin-top: 2px;
+    }
+
+    /* THANH TAB */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .tab-btn {
+      padding: 10px 2px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--color-ink-muted);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--color-ink);
+    }
+
+    .tab-btn.is-active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    /* NÚT BẤM */
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-ink);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    /* FORM & THANH LỌC */
+    .filter-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 12px;
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      flex-wrap: wrap;
+    }
+
+    .filter-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 190px;
+      flex: 1;
+    }
+
+    .filter-col label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      padding: 0 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-input,
+    .form-select {
+      height: 34px;
+    }
+
+    .form-textarea {
+      padding: 8px 10px;
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .form-input:disabled,
+    .form-select:disabled,
+    .form-textarea:disabled {
+      background: var(--color-bg-subtle);
+      color: var(--color-ink-muted);
+      cursor: not-allowed;
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* THÔNG BÁO HỆ THỐNG / CẢNH BÁO */
+    .notice-box {
+      padding: 10px 12px;
+      border: 1px solid var(--color-ink);
+      border-left: 3px solid var(--color-primary);
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      font-size: 13px;
+    }
+
+    .error-box {
+      padding: 10px 12px;
+      border: 1px solid var(--color-error);
+      background: var(--color-bg-subtle);
+      color: var(--color-error);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .req {
+      color: var(--color-error);
+      font-weight: 700;
+    }
+
+    /* BẢNG DỮ LIỆU */
+    .table-wrap {
+      width: 100%;
+      /* flex: 1;
+      min-height: 240px; */
+      max-height: calc(100vh - 280px);
+      overflow: auto;
+      border: 3px solid var(--color-border);
+      background: var(--color-bg-surface);
+    }
+
+    .modal-box .table-wrap {
+      flex: none;
+      min-height: 0;
+      max-height: 340px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      min-width: 760px;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      text-align: left;
+      padding: 10px 12px;
+      border-right: 1px solid var(--color-primary-hover);
+      border-bottom: 1px solid var(--color-primary-hover);
+    }
+
+    .data-table thead th:last-child {
+      border-right: none;
+    }
+
+    .data-table thead th.col-num,
+    .data-table tbody td.col-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table thead th.col-actions,
+    .data-table tbody td.col-actions {
+      text-align: center;
+    }
+
+    .data-table tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--color-border);
+      border-right: 1px solid var(--color-border);
+      vertical-align: middle;
+      font-size: 13px;
+      color: var(--color-ink);
+      word-wrap: break-word;
+    }
+
+    .data-table tbody td:last-child {
+      border-right: none;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: var(--color-bg-subtle);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-strong {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .text-primary-strong {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .text-muted {
+      color: var(--color-ink-muted);
+    }
+
+    .score-input {
+      width: 110px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-bg-surface);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .score-input:disabled {
+      border-color: var(--color-border);
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      cursor: default;
+    }
+
+    /* KHỐI TÓM TẮT ĐIỂM TỰ ĐỘNG (TAB 2 & MODAL CẤP 3) */
+    .score-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    .score-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .score-metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      text-transform: uppercase;
+    }
+
+    .score-metric-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* CỘT THAO TÁC ICON ĐỘC LẬP */
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-ink);
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-bg-surface);
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--color-ink-muted);
+      background: var(--color-bg-surface);
+    }
+
+    /* MODAL BOX */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-top {
+      z-index: 110;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: calc(100vh - 32px);
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-box.is-compact {
+      max-width: 480px;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .criteria-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .criteria-row .form-input {
+      flex: 1;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      padding: 12px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      font-size: 13px;
+    }
+
+    /* TOAST THÔNG BÁO */
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 130;
+      padding: 10px 14px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      border-left: 4px solid var(--color-primary);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 380px;
+    }
+
+    @media (max-width: 768px) {
+
+      .form-grid-2,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">IAProc</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item" href="#">Tổng quan</a>
+
+          <div class="nav-group">
+            <button type="button" id="supplierAccordionBtn" class="nav-accordion-btn is-open" aria-expanded="true"
+              aria-controls="supplierAccordionMenu">
+              <span>Quản lý Nhà cung cấp</span>
+              <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"
+                stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+            <div id="supplierAccordionMenu" class="nav-submenu">
+              <a class="nav-subitem" href="code-ui-7.html">Loại nhà cung cấp</a>
+              <a class="nav-subitem" href="code-ui-8.html">Hồ sơ nhà cung cấp</a>
+              <a class="nav-subitem" href="code-ui-9.html">Xét duyệt hồ sơ NCC</a>
+              <a class="nav-subitem is-active" href="code-ui-10.html" aria-current="page">Đánh giá &amp; Xếp hạng
+                NCC</a>
+            </div>
+          </div>
+
+          <a class="nav-item" href="#">Danh mục hàng hóa</a>
+          <a class="nav-item" href="#">Kế hoạch mua sắm</a>
+          <a class="nav-item" href="#">Quá trình mua sắm</a>
+          <a class="nav-item" href="#">Thanh toán &amp; Tạm ứng</a>
+        </nav>
+      </div>
+      <!-- <div class="sidebar-footer">IAProc v1.0</div> -->
+    </aside>
+
+    <!-- VÙNG LÀM VIỆC CHÍNH -->
+    <div class="main-container">
+      <header class="top-header">
+        <div class="breadcrumb">
+          Quản lý Nhà cung cấp / <strong>Đánh giá &amp; Xếp hạng NCC</strong>
+        </div>
+        <div class="header-controls">
+          <label for="roleSelector">Vai trò demo:</label>
+          <select id="roleSelector" class="role-select">
+            <option value="Bộ phận Tài chính">Bộ phận Tài chính</option>
+            <option value="Bộ phận Mua sắm" selected>Bộ phận Mua sắm</option>
+            <option value="Cấp phê duyệt">Cấp phê duyệt</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Đánh giá &amp; Xếp hạng Nhà cung cấp</h1>
+            <div id="roleHint" class="page-subtitle"></div>
+          </div>
+          <button type="button" id="btnCreatePeriod" class="btn btn-primary">Tạo kỳ đánh giá</button>
+        </div>
+
+        <!-- THANH 3 TAB THEO PHÂN QUYỀN -->
+        <div class="tabs-bar" role="tablist" aria-label="Phân khu đánh giá nhà cung cấp">
+          <button type="button" id="tabPeriodsBtn" class="tab-btn is-active" role="tab" aria-selected="true"
+            aria-controls="panelPeriods">Quản lý kỳ đánh giá</button>
+          <button type="button" id="tabEvaluateBtn" class="tab-btn" role="tab" aria-selected="false"
+            aria-controls="panelEvaluate">Thực hiện đánh giá</button>
+          <button type="button" id="tabResultsBtn" class="tab-btn" role="tab" aria-selected="false"
+            aria-controls="panelResults">Kết quả &amp; Xếp hạng NCC</button>
+        </div>
+
+        <!-- TAB 1: QUẢN LÝ KỲ ĐÁNH GIÁ (CHỈ BPMS) -->
+        <section id="panelPeriods" role="tabpanel" aria-labelledby="tabPeriodsBtn"
+          style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 13%;">Mã kỳ</th>
+                  <th style="width: 24%;">Tên kỳ</th>
+                  <th style="width: 19%;">Thời gian hiệu lực</th>
+                  <th class="col-num" style="width: 11%;">Số tiêu chí</th>
+                  <th class="col-num" style="width: 12%;">Số phiếu đã chấm</th>
+                  <th style="width: 11%;">Trạng thái</th>
+                  <th class="col-actions" style="width: 10%;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="periodsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: THỰC HIỆN ĐÁNH GIÁ NCC (DÙNG CHUNG BPMS & BPTC) -->
+        <section id="panelEvaluate" role="tabpanel" aria-labelledby="tabEvaluateBtn" hidden
+          style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="filter-bar">
+            <div class="filter-col">
+              <label for="evalPeriodSelect">Chọn Kỳ đánh giá (Đang mở)</label>
+              <select id="evalPeriodSelect" class="form-select"></select>
+            </div>
+            <div class="filter-col">
+              <label for="evalSupplierSelect">Chọn Nhà cung cấp (Đang hoạt động)</label>
+              <select id="evalSupplierSelect" class="form-select"></select>
+            </div>
+            <div class="filter-col" style="flex: 0.9; min-width: 200px;">
+              <label>Người thực hiện đánh giá</label>
+              <div id="evaluatorIdentity" class="form-input"
+                style="display: flex; align-items: center; background: var(--color-bg-surface); font-weight: 600;">
+              </div>
+            </div>
+          </div>
+
+          <div id="evalNoticeBox" class="notice-box" hidden></div>
+          <div id="evalErrorBox" class="error-box" role="alert" hidden></div>
+
+          <div id="evalFormContainer" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="table-wrap">
+              <table class="data-table" style="min-width: 600px;">
+                <thead>
+                  <tr>
+                    <th style="width: 8%;">STT</th>
+                    <th style="width: 67%;">Tiêu chí chấm điểm</th>
+                    <th class="col-num" style="width: 25%;">Điểm đánh giá (0 - 100)</th>
+                  </tr>
+                </thead>
+                <tbody id="evalCriteriaBody"></tbody>
+              </table>
+            </div>
+
+            <div class="score-summary-bar">
+              <div class="score-metric">
+                <span class="score-metric-label">Điểm trung bình phiếu:</span>
+                <span id="liveAvgScore" class="score-metric-value">—</span>
+              </div>
+              <div class="score-metric">
+                <span class="score-metric-label">Xếp hạng tương ứng:</span>
+                <span id="liveRankLabel" class="score-metric-value">—</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="evalNoteInput">Ghi chú (tùy chọn)</label>
+              <textarea id="evalNoteInput" class="form-textarea"
+                placeholder="Nhập nhận xét về chất lượng, tiến độ giao hàng hoặc phối hợp chứng từ..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" id="btnSubmitEvaluation" class="btn btn-primary">Xác nhận gửi đánh giá</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: KẾT QUẢ & XẾP HẠNG NCC (CẤP 1) -->
+        <section id="panelResults" role="tabpanel" aria-labelledby="tabResultsBtn" hidden
+          style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="filter-bar">
+            <div class="filter-col">
+              <label for="resPeriodFilter">Kỳ đánh giá</label>
+              <select id="resPeriodFilter" class="form-select"></select>
+            </div>
+            <div class="filter-col">
+              <label for="resRankFilter">Xếp hạng</label>
+              <select id="resRankFilter" class="form-select">
+                <option value="ALL">Tất cả</option>
+                <option value="Hạng A">Hạng A</option>
+                <option value="Hạng B">Hạng B</option>
+                <option value="Hạng C">Hạng C</option>
+                <option value="Chưa xếp hạng">Chưa xếp hạng</option>
+              </select>
+            </div>
+            <div class="filter-col" style="flex: 1.4;">
+              <label for="resSearchInput">Tìm kiếm Mã / Tên NCC</label>
+              <input type="text" id="resSearchInput" class="form-input"
+                placeholder="Nhập mã hoặc tên nhà cung cấp..." />
+            </div>
+            <div class="filter-actions">
+              <button type="button" id="btnResFilter" class="btn btn-primary">Lọc</button>
+              <button type="button" id="btnResReset" class="btn">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 12%;">Mã NCC</th>
+                  <th style="width: 26%;">Tên nhà cung cấp</th>
+                  <th style="width: 16%;">Tên loại nhà cung cấp</th>
+                  <th class="col-num" style="width: 11%;">Số lượt đánh giá</th>
+                  <th class="col-num" style="width: 13%;">Điểm trung bình hiện tại</th>
+                  <th style="width: 12%;">Xếp hạng hiện tại</th>
+                  <th class="col-actions" style="width: 10%;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO / SỬA KỲ ĐÁNH GIÁ -->
+  <div id="periodModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="periodModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="periodModalTitle" class="modal-title">Tạo kỳ đánh giá mới</h2>
+        <button type="button" id="btnClosePeriodModalX" class="btn btn-sm">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div id="periodModalError" class="error-box" role="alert" hidden></div>
+        <div id="periodCriteriaLockNotice" class="notice-box" hidden>
+          Kỳ đánh giá này đã phát sinh phiếu chấm điểm nên danh sách tiêu chí bị khóa, không thể thêm/sửa/xóa.
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="periodCodeInput">Mã kỳ đánh giá <span class="req">*</span></label>
+            <input type="text" id="periodCodeInput" class="form-input" placeholder="VD: KY-2027-Q1" />
+          </div>
+          <div class="form-field">
+            <label for="periodStatusSelect">Trạng thái kỳ</label>
+            <select id="periodStatusSelect" class="form-select">
+              <option value="Sắp diễn ra">Sắp diễn ra</option>
+              <option value="Đang mở" selected>Đang mở</option>
+            </select>
+          </div>
+          <div class="form-field" style="grid-column: 1 / -1;">
+            <label for="periodNameInput">Tên kỳ đánh giá <span class="req">*</span></label>
+            <input type="text" id="periodNameInput" class="form-input"
+              placeholder="VD: Đánh giá nhà cung cấp Quý I/2027" />
+          </div>
+          <div class="form-field">
+            <label for="periodStartInput">Thời điểm bắt đầu <span class="req">*</span></label>
+            <input type="date" id="periodStartInput" class="form-input" />
+          </div>
+          <div class="form-field">
+            <label for="periodEndInput">Thời điểm kết thúc <span class="req">*</span></label>
+            <input type="date" id="periodEndInput" class="form-input" />
+          </div>
+        </div>
+
+        <div
+          style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; border-bottom: 1px solid var(--color-border); padding-bottom: 6px;">
+          <strong style="font-size: 13px;">Danh sách tiêu chí chấm điểm (thang điểm nguyên 0 - 100)</strong>
+          <button type="button" id="btnAddCriterionRow" class="btn btn-sm">+ Thêm tiêu chí</button>
+        </div>
+        <div id="criteriaListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelPeriodModal" class="btn">Hủy</button>
+        <button type="button" id="btnSavePeriod" class="btn btn-primary">Lưu kỳ đánh giá</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤP 2: DANH SÁCH ĐÁNH GIÁ CỦA NHÂN VIÊN CHO 1 NCC -->
+  <div id="level2ModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="level2ModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="level2ModalTitle" class="modal-title">Danh sách đánh giá của nhân viên</h2>
+        <button type="button" id="btnCloseLevel2X" class="btn btn-sm">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div id="level2Summary" class="summary-grid"></div>
+        <div class="table-wrap">
+          <table class="data-table" style="min-width: 620px;">
+            <thead>
+              <tr>
+                <th style="width: 26%;">Tên nhân viên</th>
+                <th style="width: 12%;">Vị trí</th>
+                <th class="col-num" style="width: 22%;">Điểm đánh giá trung bình</th>
+                <th style="width: 26%;">Thời gian đánh giá</th>
+                <th class="col-actions" style="width: 14%;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="level2TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCloseLevel2" class="btn btn-primary">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤP 3: CHI TIẾT PHIẾU ĐÁNH GIÁ CỦA 1 NHÂN VIÊN (READ-ONLY) -->
+  <div id="level3ModalBackdrop" class="modal-backdrop is-top" role="dialog" aria-modal="true"
+    aria-labelledby="level3ModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="level3ModalTitle" class="modal-title">Chi tiết phiếu đánh giá</h2>
+        <button type="button" id="btnCloseLevel3X" class="btn btn-sm">Đóng</button>
+      </div>
+      <div id="level3ModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="btnCloseLevel3" class="btn btn-primary">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN CHUNG (ĐÓNG KỲ / GỬI ĐÁNH GIÁ) -->
+  <div id="confirmModalBackdrop" class="modal-backdrop is-top" role="dialog" aria-modal="true"
+    aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal-box is-compact">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">Xác nhận</h2>
+      </div>
+      <div id="confirmModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="btnConfirmCancel" class="btn">Hủy</button>
+        <button type="button" id="btnConfirmOk" class="btn btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU
+    // =========================================================================
+    const DEFAULT_CRITERIA = [
+      "Chất lượng hàng hóa/dịch vụ",
+      "Tiến độ giao hàng",
+      "Giá cả cạnh tranh",
+      "Hỗ trợ & Tuân thủ chứng từ"
+    ];
+
+    let evaluationPeriods = [
+      {
+        code: "KY-2026-Q4",
+        name: "Đánh giá Nhà cung cấp Quý IV/2026",
+        startDate: "2026-10-01",
+        endDate: "2026-12-31",
+        status: "Đang mở",
+        criteria: [...DEFAULT_CRITERIA]
+      },
+      {
+        code: "KY-2027-Q1",
+        name: "Đánh giá Nhà cung cấp Quý I/2027",
+        startDate: "2027-01-01",
+        endDate: "2027-03-31",
+        status: "Sắp diễn ra",
+        criteria: [...DEFAULT_CRITERIA]
+      },
+      {
+        code: "KY-2026-Q3",
+        name: "Đánh giá Nhà cung cấp Quý III/2026",
+        startDate: "2026-07-01",
+        endDate: "2026-09-30",
+        status: "Đã đóng",
+        criteria: [...DEFAULT_CRITERIA]
+      }
+    ];
+
+    // Danh sách Nhà cung cấp Đang hoạt động
+    const activeSuppliers = [
+      { code: "NCC-2026-001", name: "Công ty TNHH Giải pháp Mạng Việt Tín", categoryName: "Thiết bị CNTT" },
+      { code: "NCC-2026-005", name: "Công ty TNHH Văn phòng phẩm Hòa Bình", categoryName: "Văn phòng phẩm" },
+      { code: "NCC-2026-004", name: "Công ty Cổ phần Xây dựng An Phát", categoryName: "Xây dựng" },
+      { code: "NCC-2026-009", name: "Công ty TNHH Dịch vụ Tư vấn Minh Tâm", categoryName: "Dịch vụ tư vấn" }
+    ];
+
+    // Danh sách phiếu đánh giá đã nộp (mỗi nhân viên tối đa 1 phiếu/kỳ/NCC)
+    let evaluations = [
+      {
+        id: "EV-001",
+        periodCode: "KY-2026-Q4",
+        supplierCode: "NCC-2026-001",
+        employeeName: "Nguyễn Minh Quân",
+        position: "BPMS",
+        scores: [92, 90, 88, 94],
+        avgScore: 91.0,
+        evaluatedAt: "04/12/2026 09:40",
+        note: "Thiết bị đúng cấu hình, giao hàng đúng tiến độ và hồ sơ nghiệm thu đầy đủ."
+      },
+      {
+        id: "EV-002",
+        periodCode: "KY-2026-Q4",
+        supplierCode: "NCC-2026-001",
+        employeeName: "Trần Thị Thanh Tâm",
+        position: "BPTC",
+        scores: [90, 92, 90, 96],
+        avgScore: 92.0,
+        evaluatedAt: "05/12/2026 14:15",
+        note: "Hóa đơn điện tử và chứng từ thanh toán chính xác, phối hợp đối chiếu công nợ tốt."
+      },
+      {
+        id: "EV-003",
+        periodCode: "KY-2026-Q4",
+        supplierCode: "NCC-2026-005",
+        employeeName: "Trần Thị Thanh Tâm",
+        position: "BPTC",
+        scores: [78, 76, 80, 78],
+        avgScore: 78.0,
+        evaluatedAt: "06/12/2026 11:05",
+        note: "Đáp ứng ổn định nhu cầu văn phòng phẩm, chứng từ thanh toán đầy đủ."
+      },
+      {
+        id: "EV-004",
+        periodCode: "KY-2026-Q4",
+        supplierCode: "NCC-2026-004",
+        employeeName: "Lê Quốc Anh",
+        position: "BPMS",
+        scores: [68, 60, 66, 66],
+        avgScore: 65.0,
+        evaluatedAt: "07/12/2026 16:20",
+        note: "Tiến độ bàn giao hạng mục cải tạo chậm 03 ngày so với kế hoạch."
+      },
+      {
+        id: "EV-005",
+        periodCode: "KY-2026-Q3",
+        supplierCode: "NCC-2026-001",
+        employeeName: "Nguyễn Minh Quân",
+        position: "BPMS",
+        scores: [88, 86, 85, 89],
+        avgScore: 87.0,
+        evaluatedAt: "25/09/2026 15:10",
+        note: "Duy trì chất lượng dịch vụ tốt trong quý III."
+      }
+    ];
+
+    const appState = {
+      role: "Bộ phận Mua sắm",
+      activeTab: "periods", // "periods" | "evaluate" | "results"
+      evalPeriodCode: "KY-2026-Q4",
+      evalSupplierCode: "NCC-2026-001",
+      resPeriodCode: "KY-2026-Q4",
+      resRank: "ALL",
+      resSearch: "",
+      editingPeriodCode: null,
+      confirmAction: null
+    };
+
+    const SVG_ICONS = {
+      view: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>',
+      edit: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z"/></svg>',
+      lock: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="6.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>'
+    };
+
+    // =========================================================================
+    // 2. HÀM RENDER GIAO DIỆN
+    // =========================================================================
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getRankFromScore(score) {
+      if (score === null || score === undefined || Number.isNaN(score)) return "Chưa xếp hạng";
+      if (score >= 85.0) return "Hạng A";
+      if (score >= 70.0) return "Hạng B";
+      return "Hạng C";
+    }
+
+    function formatDateVN(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
+    function formatNowVN() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      return dd + "/" + mm + "/" + yyyy + " " + hh + ":" + min;
+    }
+
+    function getCurrentEvaluator() {
+      if (appState.role === "Bộ phận Tài chính") {
+        return { name: "Trần Thị Thanh Tâm", position: "BPTC" };
+      }
+      return { name: "Nguyễn Minh Quân", position: "BPMS" };
+    }
+
+    function countEvaluationsForPeriod(periodCode) {
+      return evaluations.filter((e) => e.periodCode === periodCode).length;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      box.textContent = message;
+      box.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.hidden = true;
+      }, 3200);
+    }
+
+    function renderRoleTabs() {
+      const role = appState.role;
+      const tabPeriods = document.getElementById("tabPeriodsBtn");
+      const tabEvaluate = document.getElementById("tabEvaluateBtn");
+      const tabResults = document.getElementById("tabResultsBtn");
+      const btnCreatePeriod = document.getElementById("btnCreatePeriod");
+      const roleHint = document.getElementById("roleHint");
+
+      const canManagePeriods = role === "Bộ phận Mua sắm";
+      const canEvaluate = role === "Bộ phận Mua sắm" || role === "Bộ phận Tài chính";
+      const canViewResults = role === "Bộ phận Mua sắm" || role === "Cấp phê duyệt";
+
+      tabPeriods.hidden = !canManagePeriods;
+      tabEvaluate.hidden = !canEvaluate;
+      tabResults.hidden = !canViewResults;
+
+      if (role === "Bộ phận Tài chính") {
+        appState.activeTab = "evaluate";
+        roleHint.textContent = "Quyền hiện tại: Bộ phận Tài chính — thực hiện chấm điểm đánh giá nhà cung cấp theo kỳ đang mở.";
+      } else if (role === "Cấp phê duyệt") {
+        appState.activeTab = "results";
+        roleHint.textContent = "Quyền hiện tại: Cấp phê duyệt — chỉ xem Kết quả & Xếp hạng NCC (việc chấm điểm do BPMS và BPTC thực hiện).";
+      } else {
+        roleHint.textContent = "Quyền hiện tại: Bộ phận Mua sắm — quản lý kỳ đánh giá, thực hiện chấm điểm và theo dõi xếp hạng 3 cấp.";
+      }
+
+      btnCreatePeriod.hidden = !(canManagePeriods && appState.activeTab === "periods");
+
+      const tabs = [
+        { key: "periods", btn: tabPeriods, panel: document.getElementById("panelPeriods") },
+        { key: "evaluate", btn: tabEvaluate, panel: document.getElementById("panelEvaluate") },
+        { key: "results", btn: tabResults, panel: document.getElementById("panelResults") }
+      ];
+
+      tabs.forEach((t) => {
+        const isActive = appState.activeTab === t.key;
+        t.btn.classList.toggle("is-active", isActive);
+        t.btn.setAttribute("aria-selected", String(isActive));
+        t.panel.hidden = !isActive;
+      });
+    }
+
+    // TAB 1 RENDER
+    function renderPeriodsTable() {
+      const tbody = document.getElementById("periodsTableBody");
+      if (evaluationPeriods.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Chưa có kỳ đánh giá nào.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = evaluationPeriods
+        .map((p) => {
+          const evalCount = countEvaluationsForPeriod(p.code);
+          const isClosed = p.status === "Đã đóng";
+          const statusClass = p.status === "Đang mở" ? "text-primary-strong" : (isClosed ? "text-muted" : "text-strong");
+          const actionsHtml = isClosed
+            ? '<span class="text-muted">—</span>'
+            : `
+              <div class="action-group">
+                <button type="button" class="icon-btn" data-action="edit-period" data-code="${escapeHtml(p.code)}" title="Sửa kỳ đánh giá" aria-label="Sửa kỳ ${escapeHtml(p.name)}">${SVG_ICONS.edit}</button>
+                <button type="button" class="icon-btn" data-action="close-period" data-code="${escapeHtml(p.code)}" title="Đóng kỳ" aria-label="Đóng kỳ ${escapeHtml(p.name)}">${SVG_ICONS.lock}</button>
+              </div>
+            `;
+
+          return `
+            <tr>
+              <td class="tabular text-strong">${escapeHtml(p.code)}</td>
+              <td class="text-strong">${escapeHtml(p.name)}</td>
+              <td class="tabular">${formatDateVN(p.startDate)} - ${formatDateVN(p.endDate)}</td>
+              <td class="col-num">${p.criteria.length}</td>
+              <td class="col-num">${evalCount}</td>
+              <td class="${statusClass}">${escapeHtml(p.status)}</td>
+              <td class="col-actions">${actionsHtml}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    // TAB 2 RENDER
+    function renderEvaluateTab() {
+      const periodSelect = document.getElementById("evalPeriodSelect");
+      const supplierSelect = document.getElementById("evalSupplierSelect");
+      const openPeriods = evaluationPeriods.filter((p) => p.status === "Đang mở");
+
+      periodSelect.innerHTML = "";
+      if (openPeriods.length === 0) {
+        periodSelect.innerHTML = '<option value="">-- Không có kỳ đánh giá đang mở --</option>';
+        appState.evalPeriodCode = "";
+      } else {
+        if (!openPeriods.some((p) => p.code === appState.evalPeriodCode)) {
+          appState.evalPeriodCode = openPeriods[0].code;
+        }
+        openPeriods.forEach((p) => {
+          periodSelect.innerHTML += `<option value="${escapeHtml(p.code)}" ${p.code === appState.evalPeriodCode ? "selected" : ""}>${escapeHtml(p.code)} — ${escapeHtml(p.name)}</option>`;
+        });
+      }
+
+      supplierSelect.innerHTML = "";
+      activeSuppliers.forEach((s) => {
+        supplierSelect.innerHTML += `<option value="${escapeHtml(s.code)}" ${s.code === appState.evalSupplierCode ? "selected" : ""}>${escapeHtml(s.code)} — ${escapeHtml(s.name)}</option>`;
+      });
+
+      const evaluator = getCurrentEvaluator();
+      document.getElementById("evaluatorIdentity").textContent =
+        evaluator.name + " (" + evaluator.position + ")";
+
+      const noticeBox = document.getElementById("evalNoticeBox");
+      const errorBox = document.getElementById("evalErrorBox");
+      const formContainer = document.getElementById("evalFormContainer");
+      errorBox.hidden = true;
+
+      const selectedPeriod = evaluationPeriods.find((p) => p.code === appState.evalPeriodCode);
+      if (!selectedPeriod) {
+        noticeBox.textContent = "Hiện không có kỳ đánh giá nào ở trạng thái Đang mở.";
+        noticeBox.hidden = false;
+        formContainer.hidden = true;
+        return;
+      }
+
+      formContainer.hidden = false;
+
+      // Kiểm tra ràng buộc 1 lần/kỳ/nhân viên
+      const existingEval = evaluations.find(
+        (ev) =>
+          ev.periodCode === selectedPeriod.code &&
+          ev.supplierCode === appState.evalSupplierCode &&
+          ev.employeeName === evaluator.name &&
+          ev.position === evaluator.position
+      );
+
+      const tbody = document.getElementById("evalCriteriaBody");
+      const noteInput = document.getElementById("evalNoteInput");
+      const btnSubmit = document.getElementById("btnSubmitEvaluation");
+
+      if (existingEval) {
+        noticeBox.textContent =
+          "Bạn đã thực hiện đánh giá nhà cung cấp này trong kỳ hiện tại (lúc " +
+          existingEval.evaluatedAt +
+          "). Biểu mẫu hiển thị ở chế độ chỉ đọc.";
+        noticeBox.hidden = false;
+
+        tbody.innerHTML = selectedPeriod.criteria
+          .map((crit, idx) => {
+            const val = existingEval.scores[idx] !== undefined ? existingEval.scores[idx] : "";
+            return `
+              <tr>
+                <td class="tabular">${idx + 1}</td>
+                <td>${escapeHtml(crit)}</td>
+                <td class="col-num">
+                  <input type="number" class="score-input" value="${val}" disabled aria-label="Điểm tiêu chí ${escapeHtml(crit)}" />
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        noteInput.value = existingEval.note || "";
+        noteInput.disabled = true;
+        btnSubmit.hidden = true;
+
+        document.getElementById("liveAvgScore").textContent = existingEval.avgScore.toFixed(1);
+        document.getElementById("liveRankLabel").textContent = getRankFromScore(existingEval.avgScore);
+      } else {
+        noticeBox.hidden = true;
+        tbody.innerHTML = selectedPeriod.criteria
+          .map((crit, idx) => `
+            <tr>
+              <td class="tabular">${idx + 1}</td>
+              <td>${escapeHtml(crit)}</td>
+              <td class="col-num">
+                <input
+                  type="number"
+                  class="score-input"
+                  data-crit-index="${idx}"
+                  min="0"
+                  max="100"
+                  step="1"
+                  placeholder="0 - 100"
+                  aria-label="Điểm tiêu chí ${escapeHtml(crit)}"
+                />
+              </td>
+            </tr>
+          `)
+          .join("");
+
+        noteInput.value = "";
+        noteInput.disabled = false;
+        btnSubmit.hidden = false;
+
+        updateLiveScoreSummary();
+      }
+    }
+
+    function updateLiveScoreSummary() {
+      const inputs = Array.from(document.querySelectorAll("#evalCriteriaBody .score-input"));
+      if (inputs.length === 0) return;
+
+      const values = [];
+      for (const inp of inputs) {
+        if (inp.value.trim() === "") {
+          document.getElementById("liveAvgScore").textContent = "—";
+          document.getElementById("liveRankLabel").textContent = "—";
+          return;
+        }
+        const num = Number(inp.value);
+        if (!Number.isInteger(num) || num < 0 || num > 100) {
+          document.getElementById("liveAvgScore").textContent = "Không hợp lệ";
+          document.getElementById("liveRankLabel").textContent = "Nhập số nguyên 0 - 100";
+          return;
+        }
+        values.push(num);
+      }
+
+      const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+      const rounded = Math.round(avg * 10) / 10;
+      document.getElementById("liveAvgScore").textContent = rounded.toFixed(1);
+      document.getElementById("liveRankLabel").textContent = getRankFromScore(rounded);
+    }
+
+    // TAB 3 RENDER (CẤP 1)
+    function computeSupplierSummaryForPeriod(supplierCode, periodCode) {
+      const list = evaluations.filter(
+        (ev) => ev.periodCode === periodCode && ev.supplierCode === supplierCode
+      );
+      if (list.length === 0) {
+        return { count: 0, avgScore: null, rank: "Chưa xếp hạng", list };
+      }
+      const sum = list.reduce((acc, ev) => acc + ev.avgScore, 0);
+      const avg = Math.round((sum / list.length) * 10) / 10;
+      return { count: list.length, avgScore: avg, rank: getRankFromScore(avg), list };
+    }
+
+    function renderResultsTab() {
+      const periodSelect = document.getElementById("resPeriodFilter");
+      periodSelect.innerHTML = "";
+      evaluationPeriods.forEach((p) => {
+        periodSelect.innerHTML += `<option value="${escapeHtml(p.code)}" ${p.code === appState.resPeriodCode ? "selected" : ""}>${escapeHtml(p.code)} — ${escapeHtml(p.name)} (${escapeHtml(p.status)})</option>`;
+      });
+
+      const kw = appState.resSearch.trim().toLowerCase();
+      const rows = activeSuppliers
+        .map((s) => {
+          const summary = computeSupplierSummaryForPeriod(s.code, appState.resPeriodCode);
+          return { supplier: s, ...summary };
+        })
+        .filter((row) => {
+          const matchRank = appState.resRank === "ALL" || row.rank === appState.resRank;
+          const matchKw =
+            !kw ||
+            row.supplier.code.toLowerCase().includes(kw) ||
+            row.supplier.name.toLowerCase().includes(kw);
+          return matchRank && matchKw;
+        });
+
+      const tbody = document.getElementById("resultsTableBody");
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Không có kết quả xếp hạng phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          const rankClass = r.rank === "Hạng A" ? "text-primary-strong" : (r.rank === "Chưa xếp hạng" ? "text-muted" : "text-strong");
+          return `
+            <tr>
+              <td class="tabular text-strong">${escapeHtml(r.supplier.code)}</td>
+              <td class="text-strong">${escapeHtml(r.supplier.name)}</td>
+              <td>${escapeHtml(r.supplier.categoryName)}</td>
+              <td class="col-num">${r.count}</td>
+              <td class="col-num text-strong">${r.avgScore !== null ? r.avgScore.toFixed(1) : "—"}</td>
+              <td class="${rankClass}">${escapeHtml(r.rank)}</td>
+              <td class="col-actions">
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    data-action="view-level2"
+                    data-supplier="${escapeHtml(r.supplier.code)}"
+                    title="Xem chi tiết đánh giá"
+                    aria-label="Xem chi tiết đánh giá của ${escapeHtml(r.supplier.name)}"
+                  >${SVG_ICONS.view}</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderRoleTabs();
+      renderPeriodsTable();
+      renderEvaluateTab();
+      renderResultsTab();
+    }
+
+    // =========================================================================
+    // 3. XỬ LÝ SỰ KIỆN & MODAL
+    // =========================================================================
+    // MODAL TẠO / SỬA KỲ ĐÁNH GIÁ
+    function renderCriteriaEditorRows(criteriaList, isLocked) {
+      const container = document.getElementById("criteriaListContainer");
+      container.innerHTML = criteriaList
+        .map((crit, idx) => `
+          <div class="criteria-row">
+            <span class="tabular text-muted" style="width: 24px;">${idx + 1}.</span>
+            <input
+              type="text"
+              class="form-input period-crit-input"
+              value="${escapeHtml(crit)}"
+              placeholder="Nhập tên tiêu chí chấm điểm"
+              ${isLocked ? "disabled" : ""}
+              aria-label="Tiêu chí ${idx + 1}"
+            />
+            ${isLocked ? "" : '<button type="button" class="btn btn-sm btn-remove-crit">Xóa</button>'}
+          </div>
+        `)
+        .join("");
+    }
+
+    function openPeriodModal(periodToEdit) {
+      const errorBox = document.getElementById("periodModalError");
+      errorBox.hidden = true;
+
+      const isEdit = Boolean(periodToEdit);
+      appState.editingPeriodCode = isEdit ? periodToEdit.code : null;
+
+      const evalCount = isEdit ? countEvaluationsForPeriod(periodToEdit.code) : 0;
+      const isCriteriaLocked = isEdit && evalCount > 0;
+
+      document.getElementById("periodModalTitle").textContent = isEdit
+        ? "Chỉnh sửa kỳ đánh giá — " + periodToEdit.code
+        : "Tạo kỳ đánh giá mới";
+
+      const codeInput = document.getElementById("periodCodeInput");
+      codeInput.value = isEdit ? periodToEdit.code : "";
+      codeInput.disabled = isEdit;
+
+      document.getElementById("periodNameInput").value = isEdit ? periodToEdit.name : "";
+      document.getElementById("periodStartInput").value = isEdit ? periodToEdit.startDate : "2027-01-01";
+      document.getElementById("periodEndInput").value = isEdit ? periodToEdit.endDate : "2027-03-31";
+      document.getElementById("periodStatusSelect").value = isEdit ? periodToEdit.status : "Đang mở";
+
+      document.getElementById("periodCriteriaLockNotice").hidden = !isCriteriaLocked;
+      document.getElementById("btnAddCriterionRow").hidden = isCriteriaLocked;
+
+      const criteria = isEdit ? periodToEdit.criteria : [...DEFAULT_CRITERIA];
+      renderCriteriaEditorRows(criteria, isCriteriaLocked);
+
+      document.getElementById("periodModalBackdrop").hidden = false;
+    }
+
+    function closePeriodModal() {
+      document.getElementById("periodModalBackdrop").hidden = true;
+    }
+
+    function savePeriodModal() {
+      const errorBox = document.getElementById("periodModalError");
+      const code = document.getElementById("periodCodeInput").value.trim().toUpperCase();
+      const name = document.getElementById("periodNameInput").value.trim();
+      const startDate = document.getElementById("periodStartInput").value;
+      const endDate = document.getElementById("periodEndInput").value;
+      const status = document.getElementById("periodStatusSelect").value;
+
+      const critInputs = Array.from(document.querySelectorAll(".period-crit-input"));
+      const criteria = critInputs.map((i) => i.value.trim()).filter(Boolean);
+
+      if (!code || !name || !startDate || !endDate) {
+        errorBox.textContent = "Lỗi: Vui lòng nhập đầy đủ Mã kỳ, Tên kỳ, Thời điểm bắt đầu và Thời điểm kết thúc.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      if (endDate < startDate) {
+        errorBox.textContent = "Lỗi: Thời điểm kết thúc phải lớn hơn hoặc bằng Thời điểm bắt đầu.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      if (criteria.length === 0) {
+        errorBox.textContent = "Lỗi: Kỳ đánh giá phải có ít nhất 01 tiêu chí chấm điểm.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      if (!appState.editingPeriodCode) {
+        if (evaluationPeriods.some((p) => p.code.toUpperCase() === code)) {
+          errorBox.textContent = "Lỗi: Mã kỳ đánh giá " + code + " đã tồn tại.";
+          errorBox.hidden = false;
+          return;
+        }
+        evaluationPeriods.unshift({ code, name, startDate, endDate, status, criteria });
+        showToast("Đã tạo kỳ đánh giá " + code + ".");
+      } else {
+        const target = evaluationPeriods.find((p) => p.code === appState.editingPeriodCode);
+        if (target) {
+          target.name = name;
+          target.startDate = startDate;
+          target.endDate = endDate;
+          target.status = status;
+          if (countEvaluationsForPeriod(target.code) === 0) {
+            target.criteria = criteria;
+          }
+        }
+        showToast("Đã cập nhật kỳ đánh giá " + code + ".");
+      }
+
+      closePeriodModal();
+      renderAll();
+    }
+
+    // MODAL CẤP 2: DANH SÁCH ĐÁNH GIÁ CỦA NHÂN VIÊN
+    function openLevel2Modal(supplierCode) {
+      const supplier = activeSuppliers.find((s) => s.code === supplierCode);
+      const period = evaluationPeriods.find((p) => p.code === appState.resPeriodCode);
+      if (!supplier || !period) return;
+
+      const summary = computeSupplierSummaryForPeriod(supplierCode, period.code);
+      document.getElementById("level2ModalTitle").textContent =
+        "Danh sách đánh giá của nhân viên — " + supplier.code;
+
+      document.getElementById("level2Summary").innerHTML = `
+        <div><strong>Nhà cung cấp:</strong> ${escapeHtml(supplier.name)}</div>
+        <div><strong>Kỳ đánh giá:</strong> ${escapeHtml(period.code)} — ${escapeHtml(period.name)}</div>
+        <div><strong>Điểm trung bình hiện tại:</strong> <span class="tabular text-primary-strong">${summary.avgScore !== null ? summary.avgScore.toFixed(1) : "—"}</span></div>
+        <div><strong>Xếp hạng hiện tại:</strong> <span class="text-strong">${escapeHtml(summary.rank)}</span></div>
+      `;
+
+      const tbody = document.getElementById("level2TableBody");
+      if (summary.list.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Chưa có nhân viên nào đánh giá nhà cung cấp này trong kỳ đã chọn.</td></tr>';
+      } else {
+        tbody.innerHTML = summary.list
+          .map((ev) => `
+            <tr>
+              <td class="text-strong">${escapeHtml(ev.employeeName)}</td>
+              <td class="text-strong">${escapeHtml(ev.position)}</td>
+              <td class="col-num text-primary-strong">${ev.avgScore.toFixed(1)}</td>
+              <td class="tabular">${escapeHtml(ev.evaluatedAt)}</td>
+              <td class="col-actions">
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    data-action="view-level3"
+                    data-eval-id="${escapeHtml(ev.id)}"
+                    title="Xem chi tiết"
+                    aria-label="Xem chi tiết phiếu đánh giá của ${escapeHtml(ev.employeeName)}"
+                  >${SVG_ICONS.view}</button>
+                </div>
+              </td>
+            </tr>
+          `)
+          .join("");
+      }
+
+      document.getElementById("level2ModalBackdrop").hidden = false;
+    }
+
+    function closeLevel2Modal() {
+      document.getElementById("level2ModalBackdrop").hidden = true;
+    }
+
+    // MODAL CẤP 3: CHI TIẾT PHIẾU ĐÁNH GIÁ (READ-ONLY)
+    function openLevel3Modal(evalId) {
+      const ev = evaluations.find((item) => item.id === evalId);
+      if (!ev) return;
+
+      const period = evaluationPeriods.find((p) => p.code === ev.periodCode);
+      const supplier = activeSuppliers.find((s) => s.code === ev.supplierCode);
+      const criteria = period ? period.criteria : DEFAULT_CRITERIA;
+
+      document.getElementById("level3ModalTitle").textContent =
+        "Chi tiết phiếu đánh giá — " + ev.employeeName + " (" + ev.position + ")";
+
+      const rowsHtml = criteria
+        .map((crit, idx) => `
+          <tr>
+            <td class="tabular">${idx + 1}</td>
+            <td>${escapeHtml(crit)}</td>
+            <td class="col-num text-strong">${ev.scores[idx] !== undefined ? ev.scores[idx] : "—"}</td>
+          </tr>
+        `)
+        .join("");
+
+      document.getElementById("level3ModalBody").innerHTML = `
+        <div class="summary-grid">
+          <div><strong>Tên nhân viên:</strong> ${escapeHtml(ev.employeeName)}</div>
+          <div><strong>Vị trí:</strong> ${escapeHtml(ev.position)}</div>
+          <div><strong>Nhà cung cấp:</strong> ${escapeHtml(supplier ? supplier.name : ev.supplierCode)}</div>
+          <div><strong>Thời gian đánh giá:</strong> <span class="tabular">${escapeHtml(ev.evaluatedAt)}</span></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" style="min-width: 520px;">
+            <thead>
+              <tr>
+                <th style="width: 10%;">STT</th>
+                <th style="width: 68%;">Tiêu chí chấm điểm</th>
+                <th class="col-num" style="width: 22%;">Điểm (0 - 100)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="score-summary-bar">
+          <div class="score-metric">
+            <span class="score-metric-label">Điểm trung bình phiếu:</span>
+            <span class="score-metric-value">${ev.avgScore.toFixed(1)}</span>
+          </div>
+          <div class="score-metric">
+            <span class="score-metric-label">Xếp hạng tương ứng:</span>
+            <span class="score-metric-value">${escapeHtml(getRankFromScore(ev.avgScore))}</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Ghi chú</label>
+          <textarea class="form-textarea" disabled>${escapeHtml(ev.note || "Không có ghi chú.")}</textarea>
+        </div>
+      `;
+
+      document.getElementById("level3ModalBackdrop").hidden = false;
+    }
+
+    function closeLevel3Modal() {
+      document.getElementById("level3ModalBackdrop").hidden = true;
+    }
+
+    // MODAL XÁC NHẬN CHUNG
+    function openConfirmModal(title, bodyHtml, confirmLabel, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalBody").innerHTML = bodyHtml;
+      document.getElementById("btnConfirmOk").textContent = confirmLabel || "Xác nhận";
+      appState.confirmAction = onConfirm;
+      document.getElementById("confirmModalBackdrop").hidden = false;
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModalBackdrop").hidden = true;
+      appState.confirmAction = null;
+    }
+
+    // SỰ KIỆN SIDEBAR & ROLE & TABS
+    document.getElementById("supplierAccordionBtn").addEventListener("click", function () {
+      const submenu = document.getElementById("supplierAccordionMenu");
+      const isExpanded = this.getAttribute("aria-expanded") === "true";
+      this.setAttribute("aria-expanded", String(!isExpanded));
+      this.classList.toggle("is-open", !isExpanded);
+      submenu.hidden = isExpanded;
+    });
+
+    document.getElementById("roleSelector").addEventListener("change", function () {
+      appState.role = this.value;
+      closePeriodModal();
+      closeLevel2Modal();
+      closeLevel3Modal();
+      closeConfirmModal();
+      renderAll();
+    });
+
+    document.getElementById("tabPeriodsBtn").addEventListener("click", () => {
+      appState.activeTab = "periods";
+      renderRoleTabs();
+    });
+    document.getElementById("tabEvaluateBtn").addEventListener("click", () => {
+      appState.activeTab = "evaluate";
+      renderRoleTabs();
+      renderEvaluateTab();
+    });
+    document.getElementById("tabResultsBtn").addEventListener("click", () => {
+      appState.activeTab = "results";
+      renderRoleTabs();
+      renderResultsTab();
+    });
+
+    // SỰ KIỆN TAB 1
+    document.getElementById("btnCreatePeriod").addEventListener("click", () => openPeriodModal(null));
+    document.getElementById("btnClosePeriodModalX").addEventListener("click", closePeriodModal);
+    document.getElementById("btnCancelPeriodModal").addEventListener("click", closePeriodModal);
+    document.getElementById("btnSavePeriod").addEventListener("click", savePeriodModal);
+
+    document.getElementById("btnAddCriterionRow").addEventListener("click", () => {
+      const current = Array.from(document.querySelectorAll(".period-crit-input")).map((i) => i.value);
+      current.push("");
+      renderCriteriaEditorRows(current, false);
+    });
+
+    document.getElementById("criteriaListContainer").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("btn-remove-crit")) return;
+      const rows = Array.from(document.querySelectorAll(".period-crit-input"));
+      if (rows.length <= 1) return;
+      const targetRow = e.target.closest(".criteria-row");
+      const nextList = rows
+        .filter((inp) => inp.closest(".criteria-row") !== targetRow)
+        .map((inp) => inp.value);
+      renderCriteriaEditorRows(nextList, false);
+    });
+
+    document.getElementById("periodsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const period = evaluationPeriods.find((p) => p.code === btn.dataset.code);
+      if (!period) return;
+
+      if (btn.dataset.action === "edit-period") {
+        openPeriodModal(period);
+      } else if (btn.dataset.action === "close-period") {
+        openConfirmModal(
+          "Xác nhận đóng kỳ đánh giá",
+          "<div>Bạn có chắc chắn muốn đóng kỳ đánh giá <strong>" +
+          escapeHtml(period.code) +
+          " — " +
+          escapeHtml(period.name) +
+          "</strong>? Sau khi đóng, nhân viên không thể gửi thêm phiếu đánh giá mới.</div>",
+          "Xác nhận đóng kỳ",
+          () => {
+            period.status = "Đã đóng";
+            renderAll();
+            showToast("Đã đóng kỳ đánh giá " + period.code + ".");
+          }
+        );
+      }
+    });
+
+    // SỰ KIỆN TAB 2
+    document.getElementById("evalPeriodSelect").addEventListener("change", function () {
+      appState.evalPeriodCode = this.value;
+      renderEvaluateTab();
+    });
+    document.getElementById("evalSupplierSelect").addEventListener("change", function () {
+      appState.evalSupplierCode = this.value;
+      renderEvaluateTab();
+    });
+    document.getElementById("evalCriteriaBody").addEventListener("input", updateLiveScoreSummary);
+
+    document.getElementById("btnSubmitEvaluation").addEventListener("click", () => {
+      const errorBox = document.getElementById("evalErrorBox");
+      errorBox.hidden = true;
+
+      const inputs = Array.from(document.querySelectorAll("#evalCriteriaBody .score-input"));
+      const scores = [];
+
+      for (let i = 0; i < inputs.length; i++) {
+        const raw = inputs[i].value.trim();
+        const num = Number(raw);
+        if (raw === "" || !Number.isInteger(num) || num < 0 || num > 100) {
+          errorBox.textContent = "Lỗi: Tiêu chí số " + (i + 1) + " phải nhập số nguyên từ 0 đến 100.";
+          errorBox.hidden = false;
+          inputs[i].focus();
+          return;
+        }
+        scores.push(num);
+      }
+
+      const avg = Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
+      const rank = getRankFromScore(avg);
+      const period = evaluationPeriods.find((p) => p.code === appState.evalPeriodCode);
+      const supplier = activeSuppliers.find((s) => s.code === appState.evalSupplierCode);
+      const evaluator = getCurrentEvaluator();
+      const note = document.getElementById("evalNoteInput").value.trim();
+
+      openConfirmModal(
+        "Xác nhận gửi phiếu đánh giá",
+        `
+          <div class="summary-grid" style="grid-template-columns: 1fr;">
+            <div><strong>Kỳ đánh giá:</strong> ${escapeHtml(period.code)} — ${escapeHtml(period.name)}</div>
+            <div><strong>Nhà cung cấp:</strong> ${escapeHtml(supplier.code)} — ${escapeHtml(supplier.name)}</div>
+            <div><strong>Điểm trung bình phiếu dự kiến:</strong> <span class="tabular text-primary-strong">${avg.toFixed(1)}</span></div>
+            <div><strong>Xếp hạng tương ứng:</strong> <span class="text-strong">${escapeHtml(rank)}</span></div>
+          </div>
+          <div>Sau khi xác nhận, phiếu đánh giá sẽ được ghi nhận và khóa chỉnh sửa cho nhà cung cấp này trong kỳ hiện tại.</div>
+        `,
+        "Xác nhận gửi",
+        () => {
+          evaluations.unshift({
+            id: "EV-" + String(Date.now()).slice(-5),
+            periodCode: period.code,
+            supplierCode: supplier.code,
+            employeeName: evaluator.name,
+            position: evaluator.position,
+            scores,
+            avgScore: avg,
+            evaluatedAt: formatNowVN(),
+            note
+          });
+          renderAll();
+          showToast("Đã gửi phiếu đánh giá cho " + supplier.code + " (" + avg.toFixed(1) + " — " + rank + ").");
+        }
+      );
+    });
+
+    // SỰ KIỆN TAB 3 (CẤP 1 -> CẤP 2 -> CẤP 3)
+    document.getElementById("resPeriodFilter").addEventListener("change", function () {
+      appState.resPeriodCode = this.value;
+      renderResultsTab();
+    });
+
+    function applyResultsFilter() {
+      appState.resPeriodCode = document.getElementById("resPeriodFilter").value;
+      appState.resRank = document.getElementById("resRankFilter").value;
+      appState.resSearch = document.getElementById("resSearchInput").value;
+      renderResultsTab();
+    }
+
+    document.getElementById("btnResFilter").addEventListener("click", applyResultsFilter);
+    document.getElementById("resSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyResultsFilter();
+    });
+    document.getElementById("btnResReset").addEventListener("click", () => {
+      document.getElementById("resRankFilter").value = "ALL";
+      document.getElementById("resSearchInput").value = "";
+      appState.resRank = "ALL";
+      appState.resSearch = "";
+      renderResultsTab();
+    });
+
+    document.getElementById("resultsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest('button[data-action="view-level2"]');
+      if (!btn) return;
+      openLevel2Modal(btn.dataset.supplier);
+    });
+
+    document.getElementById("level2TableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest('button[data-action="view-level3"]');
+      if (!btn) return;
+      openLevel3Modal(btn.dataset.evalId);
+    });
+
+    // ĐÓNG CÁC MODAL
+    document.getElementById("btnCloseLevel2X").addEventListener("click", closeLevel2Modal);
+    document.getElementById("btnCloseLevel2").addEventListener("click", closeLevel2Modal);
+    document.getElementById("btnCloseLevel3X").addEventListener("click", closeLevel3Modal);
+    document.getElementById("btnCloseLevel3").addEventListener("click", closeLevel3Modal);
+    document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirmModal);
+    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+      const fn = appState.confirmAction;
+      closeConfirmModal();
+      if (fn) fn();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("confirmModalBackdrop").hidden) {
+        closeConfirmModal();
+      } else if (!document.getElementById("level3ModalBackdrop").hidden) {
+        closeLevel3Modal();
+      } else if (!document.getElementById("level2ModalBackdrop").hidden) {
+        closeLevel2Modal();
+      } else if (!document.getElementById("periodModalBackdrop").hidden) {
+        closePeriodModal();
+      }
+    });
+
+    ["periodModalBackdrop", "level2ModalBackdrop", "level3ModalBackdrop", "confirmModalBackdrop"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        if (e.target.id !== id) return;
+        if (id === "confirmModalBackdrop") closeConfirmModal();
+        else if (id === "level3ModalBackdrop") closeLevel3Modal();
+        else if (id === "level2ModalBackdrop") closeLevel2Modal();
+        else if (id === "periodModalBackdrop") closePeriodModal();
+      });
+    });
+
+    // Khởi tạo giao diện lần đầu
+    renderAll();
+  </script>
+</body>
+
+</html>

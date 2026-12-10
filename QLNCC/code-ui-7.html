@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Quản lý Danh mục Loại nhà cung cấp</title>
+  <style>
+    :root {
+      --color-primary: #004AC6;
+      --color-primary-hover: #003899;
+      --color-bg-surface: #FFFFFF;
+      --color-bg-subtle: #F9FAFB;
+      --color-ink: #111827;
+      --color-ink-muted: #374151;
+      --color-border: #D1D5DB;
+      --color-error: #DC2626;
+      --color-sidebar-hover: #1F2937;
+      --sidebar-width: 230px;
+      --header-height: 56px;
+      --radius: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--color-ink);
+      background: var(--color-bg-surface);
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-ink);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* KHUNG LAYOUT 2 CỘT */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--color-ink);
+      color: var(--color-bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--color-ink);
+      user-select: none;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      height: var(--header-height);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+    }
+
+    .nav-item,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      color: var(--color-border);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item:focus-visible,
+    .nav-accordion-btn:hover,
+    .nav-accordion-btn:focus-visible {
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .nav-accordion-btn.is-open {
+      color: var(--color-bg-surface);
+      font-weight: 600;
+    }
+
+    .accordion-chevron {
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-accordion-btn[aria-expanded="false"] .accordion-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .nav-submenu {
+      display: flex;
+      flex-direction: column;
+      background: #0B1120;
+      border-top: 1px solid #1F2937;
+      border-bottom: 1px solid #1F2937;
+    }
+
+    .nav-submenu[hidden] {
+      display: none;
+    }
+
+    .nav-subitem {
+      display: block;
+      padding: 9px 16px 9px 28px;
+      color: #CBD5E1;
+      background: transparent;
+      text-decoration: none;
+      font-size: 13px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-subitem:hover,
+    .nav-subitem:focus-visible {
+      background: #1E293B;
+      color: #FFFFFF;
+      border-left-color: #60A5FA;
+    }
+
+    .nav-subitem.is-active {
+      border-left-color: #3B82F6;
+      background: #132B52;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-ink-muted);
+      text-align: center;
+      font-size: 12px;
+      color: var(--color-border);
+      flex-shrink: 0;
+    }
+
+    /* VÙNG LÀM VIỆC CHÍNH */
+    .main-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--color-bg-surface);
+    }
+
+    /* TOP HEADER */
+    .top-header {
+      height: var(--header-height);
+      min-height: var(--header-height);
+      padding: 0 20px;
+      background: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb strong {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-controls label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .role-select {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    /* NÚT BẤM */
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-ink);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn[hidden] {
+      display: none;
+    }
+
+    /* THANH LỌC 1 HÀNG NGANG */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      /* background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border); */
+      flex-wrap: wrap;
+    }
+
+    .filter-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-field.is-grow {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .filter-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    .form-input,
+    .form-select {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      width: 100%;
+    }
+
+    .filter-field.is-status {
+      min-width: 220px;
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* THÔNG BÁO LỖI NHẬP LIỆU DƯỚI THANH LỌC */
+    .inline-alert {
+      padding: 10px 12px;
+      border: 1px solid var(--color-error);
+      background: var(--color-bg-subtle);
+      color: var(--color-error);
+      font-size: 13px;
+    }
+
+    .inline-alert[hidden] {
+      display: none;
+    }
+
+    .inline-alert strong {
+      font-weight: 600;
+    }
+
+    /* BẢNG DỮ LIỆU */
+    .table-wrap {
+      width: 100%;
+      /* flex: 1;
+      min-height: 240px; */
+      max-height: calc(100vh - 280px);
+      overflow: auto;
+      border: 3px solid var(--color-border);
+      background: var(--color-bg-surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      min-width: 820px;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      text-align: left;
+      padding: 10px 12px;
+      border-right: 1px solid var(--color-primary-hover);
+      border-bottom: 1px solid var(--color-primary-hover);
+    }
+
+    .data-table thead th:last-child {
+      border-right: none;
+    }
+
+    .data-table thead th.col-actions,
+    .data-table tbody td.col-actions {
+      text-align: center;
+    }
+
+    .data-table tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--color-border);
+      border-right: 1px solid var(--color-border);
+      vertical-align: middle;
+      font-size: 13px;
+      color: var(--color-ink);
+      word-wrap: break-word;
+    }
+
+    .data-table tbody td:last-child {
+      border-right: none;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: var(--color-bg-subtle);
+    }
+
+    .data-table tbody tr.is-editing {
+      background: var(--color-bg-subtle);
+      outline: 1px solid var(--color-primary);
+      outline-offset: -1px;
+    }
+
+    .code-cell {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .status-active {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .status-inactive {
+      font-weight: 400;
+      color: var(--color-ink-muted);
+    }
+
+    /* INPUT TRỰC TIẾP TRÊN DÒNG */
+    .cell-input,
+    .cell-select {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-size: 13px;
+    }
+
+    .cell-input.is-uppercase {
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .cell-input:disabled {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-border);
+      color: var(--color-ink-muted);
+      cursor: not-allowed;
+    }
+
+    /* NÚT ICON ĐỘC LẬP TRONG CỘT THAO TÁC */
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-ink);
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-bg-surface);
+    }
+
+    .icon-btn.is-primary {
+      color: var(--color-primary);
+    }
+
+    .icon-btn.is-primary:hover {
+      background: var(--color-primary);
+      color: var(--color-bg-surface);
+      border-color: var(--color-primary);
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--color-ink-muted);
+      background: var(--color-bg-surface);
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      padding-top: 2px;
+    }
+
+    /* HỘP THOẠI MODAL XÁC NHẬN / CẢNH BÁO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .modal-body {
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--color-ink);
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* THÔNG BÁO TOAST GÓC VUÔNG */
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 10px 14px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      border-left: 4px solid var(--color-primary);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 360px;
+    }
+
+    .toast-box[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">IAProc</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item" href="#">Tổng quan</a>
+
+          <div class="nav-group">
+            <button type="button" id="supplierAccordionBtn" class="nav-accordion-btn is-open" aria-expanded="true"
+              aria-controls="supplierAccordionMenu">
+              <span>Quản lý Nhà cung cấp</span>
+              <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"
+                stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+            <div id="supplierAccordionMenu" class="nav-submenu">
+              <a class="nav-subitem is-active" href="code-ui-7.html" aria-current="page">Loại nhà cung cấp</a>
+              <a class="nav-subitem" href="code-ui-8.html">Hồ sơ nhà cung cấp</a>
+              <a class="nav-subitem" href="code-ui-9.html">Xét duyệt hồ sơ NCC</a>
+              <a class="nav-subitem" href="code-ui-10.html">Đánh giá &amp; Xếp hạng NCC</a>
+            </div>
+          </div>
+
+          <a class="nav-item" href="#">Danh mục hàng hóa</a>
+          <a class="nav-item" href="#">Kế hoạch mua sắm</a>
+          <a class="nav-item" href="#">Quá trình mua sắm</a>
+          <a class="nav-item" href="#">Thanh toán &amp; Tạm ứng</a>
+        </nav>
+      </div>
+      <!-- <div class="sidebar-footer">IAProc v1.0</div> -->
+    </aside>
+
+    <!-- VÙNG NỘI DUNG CHÍNH -->
+    <div class="main-container">
+      <header class="top-header">
+        <div class="breadcrumb">
+          Quản lý Nhà cung cấp / <strong>Loại nhà cung cấp</strong>
+        </div>
+        <div class="header-controls">
+          <label for="roleSelector">Vai trò demo:</label>
+          <select id="roleSelector" class="role-select">
+            <option value="Bộ phận Tài chính">Bộ phận Tài chính</option>
+            <option value="Bộ phận Mua sắm" selected>Bộ phận Mua sắm</option>
+            <option value="Cấp phê duyệt">Cấp phê duyệt</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="page-head">
+          <div class="page-title-group">
+            <h1 class="page-title">Danh mục Loại nhà cung cấp (<span id="totalCount">0</span>)</h1>
+            <div id="roleHint" class="page-subtitle"></div>
+          </div>
+          <button type="button" id="btnAddCategory" class="btn btn-primary">Thêm mới Loại NCC</button>
+        </div>
+
+        <!-- THANH LỌC 1 HÀNG NGANG -->
+        <section class="filter-bar" aria-label="Bộ lọc danh mục loại nhà cung cấp">
+          <div class="filter-field is-grow">
+            <label for="searchInput">Tìm kiếm</label>
+            <input type="text" id="searchInput" class="form-input" placeholder="Nhập mã loại hoặc tên loại NCC..." />
+          </div>
+          <div class="filter-field is-status">
+            <label for="statusFilter">Trạng thái</label>
+            <select id="statusFilter" class="form-select">
+              <option value="ALL">Tất cả</option>
+              <option value="Đang hoạt động">Đang hoạt động</option>
+              <option value="Ngừng sử dụng">Ngừng sử dụng</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="button" id="btnFilter" class="btn btn-primary">Lọc</button>
+            <button type="button" id="btnReset" class="btn">Đặt lại</button>
+          </div>
+        </section>
+
+        <!-- THÔNG BÁO LỖI NHẬP LIỆU TRỰC TIẾP TRÊN DÒNG -->
+        <div id="inlineErrorBox" class="inline-alert" role="alert" hidden></div>
+
+        <!-- BẢNG DỮ LIỆU LOẠI NHÀ CUNG CẤP -->
+        <div class="table-wrap">
+          <table class="data-table" id="categoryTable">
+            <thead>
+              <tr>
+                <th style="width: 13%;">Mã loại NCC</th>
+                <th style="width: 21%;">Tên loại nhà cung cấp</th>
+                <th style="width: 18%;">Đơn vị quản lý</th>
+                <th style="width: 14%;">Trạng thái hoạt động</th>
+                <th style="width: 23%;">Ghi chú</th>
+                <th id="thActions" class="col-actions" style="width: 11%;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="categoryTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="tableSummary">Hiển thị 0 loại nhà cung cấp</span>
+          <span>Mẹo: Bấm biểu tượng Sửa hoặc button Thêm mới Loại NCC để nhập trực tiếp trên bảng.</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN / CẢNH BÁO -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Thông báo</h2>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU
+    // =========================================================================
+    let supplierCategories = [
+      {
+        code: "TB-CNTT",
+        name: "Thiết bị CNTT",
+        department: "Phòng Mua sắm CNTT",
+        status: "Đang hoạt động",
+        note: "Cung cấp máy tính, máy chủ, thiết bị mạng và phần mềm bản quyền",
+        supplierCount: 24
+      },
+      {
+        code: "VPP",
+        name: "Văn phòng phẩm",
+        department: "Phòng Hành chính",
+        status: "Đang hoạt động",
+        note: "Cung ứng giấy in, mực in, đồ dùng văn phòng và vật tư tiêu hao",
+        supplierCount: 15
+      },
+      {
+        code: "XD-CT",
+        name: "Xây dựng",
+        department: "Ban Quản lý Dự án",
+        status: "Đang hoạt động",
+        note: "Thi công xây lắp, sửa chữa cơ sở vật chất và cung cấp vật liệu xây dựng",
+        supplierCount: 9
+      },
+      {
+        code: "DV-BT",
+        name: "Dịch vụ bảo trì",
+        department: "Phòng Kỹ thuật",
+        status: "Ngừng sử dụng",
+        note: "Bảo trì hệ thống cơ điện, điều hòa không khí và thiết bị chuyên dụng",
+        supplierCount: 6
+      },
+      {
+        code: "DV-TV",
+        name: "Dịch vụ tư vấn",
+        department: "Phòng Pháp chế",
+        status: "Đang hoạt động",
+        note: "Tư vấn pháp lý, kiểm toán độc lập và thẩm định giá gói thầu",
+        supplierCount: 0
+      }
+    ];
+
+    // Trạng thái giao diện hiện tại
+    const appState = {
+      role: "Bộ phận Mua sắm",
+      searchKeyword: "",
+      statusFilter: "ALL",
+      isAdding: false,
+      editingCode: null,
+      modalAction: null
+    };
+
+    // Bộ SVG icon 16px đơn sắc chuẩn (chỉ dùng cho cột Thao tác)
+    const SVG_ICONS = {
+      edit: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z"/></svg>',
+      delete: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg>',
+      save: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h8l2.5 2.5v8.5H3v-11zM5.5 2.5v3.5h5V2.5M5.5 13.5v-4h5v4"/></svg>',
+      cancel: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',
+      lock: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="6.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
+      unlock: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="6.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/></svg>'
+    };
+
+    // =========================================================================
+    // 2. HÀM RENDER GIAO DIỆN
+    // =========================================================================
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function canEditRole() {
+      return appState.role === "Bộ phận Mua sắm";
+    }
+
+    function getFilteredCategories() {
+      const kw = appState.searchKeyword.trim().toLowerCase();
+      return supplierCategories.filter((item) => {
+        const matchKeyword =
+          !kw ||
+          item.code.toLowerCase().includes(kw) ||
+          item.name.toLowerCase().includes(kw);
+        const matchStatus =
+          appState.statusFilter === "ALL" || item.status === appState.statusFilter;
+        return matchKeyword && matchStatus;
+      });
+    }
+
+    function showInlineError(message) {
+      const box = document.getElementById("inlineErrorBox");
+      if (!message) {
+        box.hidden = true;
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = "<strong>Lỗi nhập liệu:</strong> " + escapeHtml(message);
+      box.hidden = false;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toastBox");
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.hidden = true;
+      }, 3000);
+    }
+
+    function renderRolePermissions() {
+      const editable = canEditRole();
+      const btnAdd = document.getElementById("btnAddCategory");
+      const thActions = document.getElementById("thActions");
+      const roleHint = document.getElementById("roleHint");
+
+      btnAdd.hidden = !editable;
+      thActions.hidden = !editable;
+
+      if (editable) {
+        roleHint.textContent = "Quyền hiện tại: Bộ phận Mua sắm — được phép thêm mới, chỉnh sửa, ngừng sử dụng và xóa loại NCC chưa phát sinh hồ sơ.";
+      } else {
+        roleHint.textContent = "Quyền hiện tại: " + appState.role + " — chế độ chỉ xem danh mục.";
+      }
+    }
+
+    function buildAddRowHtml() {
+      return `
+        <tr class="is-editing" data-row-mode="add">
+          <td>
+            <input
+              type="text"
+              id="addCodeInput"
+              class="cell-input is-uppercase"
+              maxlength="20"
+              placeholder="VD: DV-VT"
+              aria-label="Mã loại NCC"
+            />
+          </td>
+          <td>
+            <input
+              type="text"
+              id="addNameInput"
+              class="cell-input"
+              placeholder="Nhập tên loại nhà cung cấp"
+              aria-label="Tên loại nhà cung cấp"
+            />
+          </td>
+          <td>
+            <input
+              type="text"
+              id="addDeptInput"
+              class="cell-input"
+              placeholder="Nhập đơn vị quản lý"
+              aria-label="Đơn vị quản lý"
+            />
+          </td>
+          <td><span class="status-active">Đang hoạt động</span></td>
+          <td>
+            <input
+              type="text"
+              id="addNoteInput"
+              class="cell-input"
+              placeholder="Mô tả phạm vi cung ứng"
+              aria-label="Ghi chú"
+            />
+          </td>
+          <td class="col-actions">
+            <div class="action-group">
+              <button type="button" class="icon-btn is-primary" data-action="save-add" title="Lưu" aria-label="Lưu loại nhà cung cấp mới">
+                ${SVG_ICONS.save}
+              </button>
+              <button type="button" class="icon-btn" data-action="cancel-add" title="Hủy" aria-label="Hủy thêm mới">
+                ${SVG_ICONS.cancel}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function buildEditRowHtml(item) {
+      return `
+        <tr class="is-editing" data-row-mode="edit" data-code="${escapeHtml(item.code)}">
+          <td>
+            <input
+              type="text"
+              id="editCodeInput"
+              class="cell-input is-uppercase"
+              value="${escapeHtml(item.code)}"
+              disabled
+              aria-label="Mã loại NCC (không thể sửa)"
+            />
+          </td>
+          <td>
+            <input
+              type="text"
+              id="editNameInput"
+              class="cell-input"
+              value="${escapeHtml(item.name)}"
+              aria-label="Tên loại nhà cung cấp"
+            />
+          </td>
+          <td>
+            <input
+              type="text"
+              id="editDeptInput"
+              class="cell-input"
+              value="${escapeHtml(item.department)}"
+              aria-label="Đơn vị quản lý"
+            />
+          </td>
+          <td>
+            <select id="editStatusSelect" class="cell-select" aria-label="Trạng thái hoạt động">
+              <option value="Đang hoạt động" ${item.status === "Đang hoạt động" ? "selected" : ""}>Đang hoạt động</option>
+              <option value="Ngừng sử dụng" ${item.status === "Ngừng sử dụng" ? "selected" : ""}>Ngừng sử dụng</option>
+            </select>
+          </td>
+          <td>
+            <input
+              type="text"
+              id="editNoteInput"
+              class="cell-input"
+              value="${escapeHtml(item.note)}"
+              aria-label="Ghi chú"
+            />
+          </td>
+          <td class="col-actions">
+            <div class="action-group">
+              <button type="button" class="icon-btn is-primary" data-action="save-edit" data-code="${escapeHtml(item.code)}" title="Lưu" aria-label="Lưu chỉnh sửa">
+                ${SVG_ICONS.save}
+              </button>
+              <button type="button" class="icon-btn" data-action="cancel-edit" title="Hủy" aria-label="Hủy chỉnh sửa">
+                ${SVG_ICONS.cancel}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function buildViewRowHtml(item, editable) {
+      const isActive = item.status === "Đang hoạt động";
+      const statusClass = isActive ? "status-active" : "status-inactive";
+      const toggleTitle = isActive ? "Ngừng sử dụng" : "Kích hoạt lại";
+      const toggleIcon = isActive ? SVG_ICONS.lock : SVG_ICONS.unlock;
+
+      const actionsCell = editable
+        ? `
+          <td class="col-actions">
+            <div class="action-group">
+              <button type="button" class="icon-btn" data-action="edit" data-code="${escapeHtml(item.code)}" title="Sửa" aria-label="Sửa loại ${escapeHtml(item.name)}">
+                ${SVG_ICONS.edit}
+              </button>
+              <button type="button" class="icon-btn" data-action="toggle-status" data-code="${escapeHtml(item.code)}" title="${toggleTitle}" aria-label="${toggleTitle} loại ${escapeHtml(item.name)}">
+                ${toggleIcon}
+              </button>
+              <button type="button" class="icon-btn" data-action="delete" data-code="${escapeHtml(item.code)}" title="Xóa" aria-label="Xóa loại ${escapeHtml(item.name)}">
+                ${SVG_ICONS.delete}
+              </button>
+            </div>
+          </td>
+        `
+        : "";
+
+      return `
+        <tr data-code="${escapeHtml(item.code)}">
+          <td class="code-cell">${escapeHtml(item.code)}</td>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.department)}</td>
+          <td><span class="${statusClass}">${escapeHtml(item.status)}</span></td>
+          <td>${escapeHtml(item.note)}</td>
+          ${actionsCell}
+        </tr>
+      `;
+    }
+
+    function renderTable() {
+      renderRolePermissions();
+
+      const tbody = document.getElementById("categoryTableBody");
+      const filtered = getFilteredCategories();
+      const editable = canEditRole();
+      const colSpan = editable ? 6 : 5;
+
+      document.getElementById("totalCount").textContent = String(supplierCategories.length);
+      document.getElementById("tableSummary").textContent =
+        "Hiển thị " + filtered.length + " / " + supplierCategories.length + " loại nhà cung cấp";
+
+      let html = "";
+
+      if (editable && appState.isAdding) {
+        html += buildAddRowHtml();
+      }
+
+      if (filtered.length === 0 && !appState.isAdding) {
+        html += `<tr class="empty-row"><td colspan="${colSpan}">Không tìm thấy loại nhà cung cấp phù hợp.</td></tr>`;
+      } else {
+        filtered.forEach((item) => {
+          if (editable && appState.editingCode === item.code) {
+            html += buildEditRowHtml(item);
+          } else {
+            html += buildViewRowHtml(item, editable);
+          }
+        });
+      }
+
+      tbody.innerHTML = html;
+
+      if (editable && appState.isAdding) {
+        const codeInput = document.getElementById("addCodeInput");
+        if (codeInput) codeInput.focus();
+      } else if (editable && appState.editingCode) {
+        const nameInput = document.getElementById("editNameInput");
+        if (nameInput) nameInput.focus();
+      }
+    }
+
+    function openModal({ title, message, confirmLabel, onConfirm }) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const titleEl = document.getElementById("modalTitle");
+      const bodyEl = document.getElementById("modalBody");
+      const footerEl = document.getElementById("modalFooter");
+
+      titleEl.textContent = title;
+      bodyEl.textContent = message;
+
+      if (onConfirm) {
+        footerEl.innerHTML = `
+          <button type="button" id="btnModalCancel" class="btn">Hủy</button>
+          <button type="button" id="btnModalConfirm" class="btn btn-primary">${escapeHtml(confirmLabel || "Xác nhận")}</button>
+        `;
+        appState.modalAction = onConfirm;
+        document.getElementById("btnModalCancel").addEventListener("click", closeModal);
+        document.getElementById("btnModalConfirm").addEventListener("click", () => {
+          const action = appState.modalAction;
+          closeModal();
+          if (action) action();
+        });
+      } else {
+        footerEl.innerHTML = `
+          <button type="button" id="btnModalOk" class="btn btn-primary">Đã hiểu</button>
+        `;
+        appState.modalAction = null;
+        document.getElementById("btnModalOk").addEventListener("click", closeModal);
+      }
+
+      backdrop.hidden = false;
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").hidden = true;
+      appState.modalAction = null;
+    }
+
+    // =========================================================================
+    // 3. XỬ LÝ SỰ KIỆN & MODAL
+    // =========================================================================
+    function handleSaveAdd() {
+      const codeInput = document.getElementById("addCodeInput");
+      const nameInput = document.getElementById("addNameInput");
+      const deptInput = document.getElementById("addDeptInput");
+      const noteInput = document.getElementById("addNoteInput");
+
+      const code = codeInput.value.trim().toUpperCase();
+      const name = nameInput.value.trim();
+      const department = deptInput.value.trim();
+      const note = noteInput.value.trim();
+
+      codeInput.value = code;
+
+      if (!code) {
+        showInlineError("Vui lòng nhập Mã loại NCC.");
+        codeInput.focus();
+        return;
+      }
+
+      if (!/^[A-Z0-9_-]+$/.test(code)) {
+        showInlineError("Mã loại NCC chỉ được chứa chữ cái không dấu, chữ số, dấu gạch ngang (-) hoặc gạch dưới (_).");
+        codeInput.focus();
+        return;
+      }
+
+      const isDuplicate = supplierCategories.some(
+        (item) => item.code.toUpperCase() === code
+      );
+      if (isDuplicate) {
+        showInlineError("Mã loại NCC \"" + code + "\" đã tồn tại. Vui lòng nhập mã khác.");
+        codeInput.focus();
+        return;
+      }
+
+      if (!name) {
+        showInlineError("Vui lòng nhập Tên loại nhà cung cấp.");
+        nameInput.focus();
+        return;
+      }
+
+      if (!department) {
+        showInlineError("Vui lòng nhập Đơn vị quản lý.");
+        deptInput.focus();
+        return;
+      }
+
+      supplierCategories.unshift({
+        code,
+        name,
+        department,
+        status: "Đang hoạt động",
+        note,
+        supplierCount: 0
+      });
+
+      appState.isAdding = false;
+      showInlineError("");
+      renderTable();
+      showToast("Đã thêm loại nhà cung cấp " + code + ".");
+    }
+
+    function handleSaveEdit(code) {
+      const nameInput = document.getElementById("editNameInput");
+      const deptInput = document.getElementById("editDeptInput");
+      const statusSelect = document.getElementById("editStatusSelect");
+      const noteInput = document.getElementById("editNoteInput");
+
+      const name = nameInput.value.trim();
+      const department = deptInput.value.trim();
+      const status = statusSelect.value;
+      const note = noteInput.value.trim();
+
+      if (!name) {
+        showInlineError("Vui lòng nhập Tên loại nhà cung cấp.");
+        nameInput.focus();
+        return;
+      }
+
+      if (!department) {
+        showInlineError("Vui lòng nhập Đơn vị quản lý.");
+        deptInput.focus();
+        return;
+      }
+
+      const target = supplierCategories.find((item) => item.code === code);
+      if (target) {
+        target.name = name;
+        target.department = department;
+        target.status = status;
+        target.note = note;
+      }
+
+      appState.editingCode = null;
+      showInlineError("");
+      renderTable();
+      showToast("Đã cập nhật loại nhà cung cấp " + code + ".");
+    }
+
+    function handleToggleStatus(code) {
+      const target = supplierCategories.find((item) => item.code === code);
+      if (!target) return;
+
+      const isCurrentlyActive = target.status === "Đang hoạt động";
+      const nextStatus = isCurrentlyActive ? "Ngừng sử dụng" : "Đang hoạt động";
+
+      openModal({
+        title: isCurrentlyActive ? "Xác nhận ngừng sử dụng" : "Xác nhận kích hoạt lại",
+        message:
+          "Bạn có chắc chắn muốn chuyển loại nhà cung cấp \"" +
+          target.name +
+          "\" (Mã: " +
+          target.code +
+          ") sang trạng thái " +
+          nextStatus +
+          "?",
+        confirmLabel: "Xác nhận",
+        onConfirm: () => {
+          target.status = nextStatus;
+          renderTable();
+          showToast("Đã chuyển " + target.code + " sang trạng thái " + nextStatus + ".");
+        }
+      });
+    }
+
+    function handleDelete(code) {
+      const target = supplierCategories.find((item) => item.code === code);
+      if (!target) return;
+
+      if (target.supplierCount > 0) {
+        openModal({
+          title: "Không thể xóa loại nhà cung cấp",
+          message:
+            "Không thể xóa loại nhà cung cấp đã có hồ sơ đối tác trực thuộc. Vui lòng chuyển sang trạng thái Ngừng sử dụng.",
+          onConfirm: null
+        });
+        return;
+      }
+
+      openModal({
+        title: "Xác nhận xóa loại nhà cung cấp",
+        message:
+          "Bạn có chắc chắn muốn xóa loại nhà cung cấp \"" +
+          target.name +
+          "\" (Mã: " +
+          target.code +
+          ")? Thao tác này không thể hoàn tác.",
+        confirmLabel: "Xác nhận xóa",
+        onConfirm: () => {
+          supplierCategories = supplierCategories.filter((item) => item.code !== code);
+          if (appState.editingCode === code) {
+            appState.editingCode = null;
+          }
+          renderTable();
+          showToast("Đã xóa loại nhà cung cấp " + code + ".");
+        }
+      });
+    }
+
+    // Accordion Left Sidebar
+    document.getElementById("supplierAccordionBtn").addEventListener("click", function () {
+      const submenu = document.getElementById("supplierAccordionMenu");
+      const isExpanded = this.getAttribute("aria-expanded") === "true";
+      this.setAttribute("aria-expanded", String(!isExpanded));
+      this.classList.toggle("is-open", !isExpanded);
+      submenu.hidden = isExpanded;
+    });
+
+    // Chuyển đổi Vai trò demo
+    document.getElementById("roleSelector").addEventListener("change", function () {
+      appState.role = this.value;
+      appState.isAdding = false;
+      appState.editingCode = null;
+      showInlineError("");
+      renderTable();
+    });
+
+    // Nút + Thêm loại NCC (chèn dòng input ngay đầu bảng)
+    document.getElementById("btnAddCategory").addEventListener("click", () => {
+      if (!canEditRole()) return;
+      appState.editingCode = null;
+      appState.isAdding = true;
+      showInlineError("");
+      renderTable();
+    });
+
+    // Bộ lọc dữ liệu
+    function applyFilter() {
+      appState.searchKeyword = document.getElementById("searchInput").value;
+      appState.statusFilter = document.getElementById("statusFilter").value;
+      showInlineError("");
+      renderTable();
+    }
+
+    document.getElementById("btnFilter").addEventListener("click", applyFilter);
+    document.getElementById("searchInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        applyFilter();
+      }
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("statusFilter").value = "ALL";
+      appState.searchKeyword = "";
+      appState.statusFilter = "ALL";
+      showInlineError("");
+      renderTable();
+    });
+
+    // Ủy quyền sự kiện cho các nút thao tác trong bảng
+    document.getElementById("categoryTableBody").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const code = btn.dataset.code;
+
+      if (action === "save-add") {
+        handleSaveAdd();
+      } else if (action === "cancel-add") {
+        appState.isAdding = false;
+        showInlineError("");
+        renderTable();
+      } else if (action === "edit") {
+        appState.isAdding = false;
+        appState.editingCode = code;
+        showInlineError("");
+        renderTable();
+      } else if (action === "save-edit") {
+        handleSaveEdit(code);
+      } else if (action === "cancel-edit") {
+        appState.editingCode = null;
+        showInlineError("");
+        renderTable();
+      } else if (action === "toggle-status") {
+        handleToggleStatus(code);
+      } else if (action === "delete") {
+        handleDelete(code);
+      }
+    });
+
+    // Tự động viết hoa Mã loại NCC khi nhập mới
+    document.getElementById("categoryTableBody").addEventListener("input", (event) => {
+      if (event.target.id === "addCodeInput") {
+        const start = event.target.selectionStart;
+        event.target.value = event.target.value.toUpperCase();
+        event.target.setSelectionRange(start, start);
+      }
+    });
+
+    // Đóng Modal hoặc hủy nhập dòng bằng phím Escape
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      if (!modalBackdrop.hidden) {
+        closeModal();
+        return;
+      }
+      if (appState.isAdding || appState.editingCode) {
+        appState.isAdding = false;
+        appState.editingCode = null;
+        showInlineError("");
+        renderTable();
+      }
+    });
+
+    // Đóng Modal khi click ra vùng nền phủ
+    document.getElementById("modalBackdrop").addEventListener("click", (event) => {
+      if (event.target.id === "modalBackdrop") {
+        closeModal();
+      }
+    });
+
+    // Khởi tạo giao diện lần đầu
+    renderTable();
+  </script>
+</body>
+
+</html>
