@@ -30,6 +30,27 @@ Mở [QTMS/index.html](./QTMS/index.html) trực tiếp trên trình duyệt đ�
 
 IA được thể hiện như công cụ phân tích theo từng bước — đối chiếu báo giá và kiểm tra điều kiện ngân sách PO — có kết quả cùng căn cứ hiển thị ngay trong màn hình. IA không phải hộp chat, không tự chọn NCC thay người dùng và không tự phê duyệt.
 
+### Hướng dẫn sử dụng QTMS
+
+1. Mở [Tổng quan QTMS](./QTMS/index.html). Dùng thanh chức năng ở đầu trang hoặc thanh tiến trình để mở từng chặng; bảng việc cần xử lý giúp nhận biết hồ sơ đang chờ thao tác.
+2. Ở [Phiếu yêu cầu](./QTMS/phieu-yeu-cau.html), chọn vai trò **Bộ phận yêu cầu**, lập PYC từ kế hoạch, lưu nháp hoặc gửi phê duyệt. Chọn **Cấp phê duyệt** để duyệt, trả về chỉnh sửa hoặc từ chối; xem ý kiến và lịch sử xử lý trên hồ sơ.
+3. Với PYC đã tiếp nhận, ở [Gom nhu cầu & chào giá](./QTMS/ho-so-chao-gia.html), vai trò **Bộ phận Mua sắm** phân luồng từng dòng: dòng có hợp đồng khung đi theo hợp đồng; các dòng cần cạnh tranh được gom thành RFQ phù hợp về danh mục và tiền tệ. Kiểm tra nhà cung cấp được mời, hạn nộp và phát hành hồ sơ.
+4. Ở [Báo giá & đánh giá](./QTMS/danh-gia-ncc.html), tiếp nhận báo giá theo đúng RFQ/lần phát hành, kiểm tra điều kiện và xem bảng so sánh. Chạy phân tích IA để xem đối chiếu giá, kỹ thuật và giao hàng.
+5. Ở [Đề xuất NCC](./QTMS/de-xuat-ncc.html), chọn nhà cung cấp theo từng mặt hàng, ghi căn cứ và trình duyệt. **Cấp phê duyệt** quyết định duyệt, trả về hoặc từ chối đề xuất.
+6. Với đề xuất đã duyệt, ở [Hợp đồng](./QTMS/hop-dong.html), tạo hồ sơ và ghi nhận kết quả đàm phán/ký kết. Các kết quả đàm phán được nhập vào demo, không thực hiện giao dịch với nhà cung cấp thật.
+7. Ở [Đơn đặt hàng](./QTMS/don-dat-hang.html), lập PO từ hợp đồng hoặc đề xuất đã duyệt, sau đó chạy kiểm tra ngân sách. Sang [Duyệt & phát hành](./QTMS/phe-duyet-po.html), **Cấp phê duyệt** xem căn cứ và quyết định; **Bộ phận Mua sắm** phát hành PO sau khi được duyệt.
+8. Ở [Nhận hàng & nghiệm thu](./QTMS/nhan-hang-nghiem-thu.html), lập phiếu cho PO đã phát hành, ghi số lượng nhận, đạt và không đạt; nhập lý do/ghi chú khi có hàng không đạt.
+
+### Giải thích nghiệp vụ QTMS
+
+- QTMS mô phỏng quy trình từ nhu cầu mua sắm đến nghiệm thu: **PYC → RFQ → báo giá/đánh giá → đề xuất NCC → hợp đồng → PO → phê duyệt/phát hành → nhận hàng**. Mỗi chặng có trang riêng nhưng liên kết qua hồ sơ và trạng thái.
+- PYC được duyệt mới có thể tiếp nhận để mua sắm. Việc phân luồng thực hiện theo từng dòng hàng, vì vậy một PYC có thể có dòng mua theo hợp đồng khung và dòng khác phải chào giá cạnh tranh.
+- Báo giá chỉ được so sánh trong phạm vi RFQ và lần phát hành tương ứng. IA đưa ra phân tích hỗ trợ; giá vượt dự toán là cảnh báo chứ không tự loại nhà cung cấp. Người phụ trách chọn NCC và ghi giải trình nếu lựa chọn khác khuyến nghị IA.
+- Kiểm tra ngân sách PO áp dụng theo từng dòng: ngân sách phải được duyệt, còn hiệu lực, không bị đóng băng, khớp đơn vị chịu phí và còn hạn mức sau khi tính các PO đã chiếm dụng. Chỉ PO đạt kiểm tra mới được trình phê duyệt; IA không thay cấp phê duyệt.
+- Hợp đồng ghi nhận đề xuất đã duyệt và kết quả đàm phán. PO được lập từ nguồn đã duyệt; việc PO được duyệt và việc Bộ phận Mua sắm phát hành là hai bước riêng. Chỉ PO đã phát hành mới được lập phiếu nhận hàng.
+- Phiếu nhận hàng đối chiếu số lượng thực nhận với số lượng nghiệm thu đạt/không đạt; tổng số lượng đánh giá phải bằng số nhận và không vượt phần còn lại của PO.
+- Bộ chọn **Vai trò demo** chỉ mô phỏng quyền thao tác trên giao diện, không phải đăng nhập hay phân quyền an toàn thực tế.
+
 ## Module 3: Cổng thông tin Nhà cung cấp (Supplier Portal)
 
 Mở [SupplierPortal/index.html](./SupplierPortal/index.html) để vào màn hình chào của Cổng Nhà cung cấp. Nhà cung cấp chưa đăng nhập chỉ chọn **Đăng ký hồ sơ** hoặc **Đăng nhập**; sau khi đăng nhập mới truy cập tổng quan, lời mời chào giá và hóa đơn/thanh toán.
@@ -46,6 +67,22 @@ Mở [SupplierPortal/index.html](./SupplierPortal/index.html) để vào màn h�
 Giao diện tuân thủ bảng màu, góc vuông, trạng thái chữ thuần và quy tắc biểu mẫu từ [QLNCC/UI_RULES_QLNCC.md](./QLNCC/UI_RULES_QLNCC.md). Dữ liệu nghiệp vụ được lưu trong trình duyệt để trình diễn; tệp chọn trong biểu mẫu không được tải lên máy chủ. Portal thật cần xác thực tài khoản đã duyệt, phân quyền dữ liệu theo NCC và đồng bộ dữ liệu/tài liệu với hệ thống nội bộ.
 
 Quy ước demo đã chốt: nhà cung cấp chọn loại dự kiến và Bộ phận mua sắm xác nhận khi xét duyệt; số ngày hiệu lực tối thiểu tính từ hạn nộp RFQ; mã trạng thái thanh toán được hiển thị nguyên trạng theo dữ liệu nội bộ. Thông báo email chỉ được mô phỏng, không gửi email thật.
+
+### Hướng dẫn sử dụng SupplierPortal
+
+1. Tại [màn hình vào cổng](./SupplierPortal/index.html), nhà cung cấp mới chọn **Đăng ký hồ sơ**; nhà cung cấp đã được duyệt và cấp tài khoản chọn **Đăng nhập**.
+2. Trên [form đăng ký](./SupplierPortal/dang-ky.html), khai thông tin doanh nghiệp, đầu mối, ngành hàng và tài liệu pháp lý rồi gửi hồ sơ. Mã số thuế phải hợp lệ và chưa được đăng ký. Demo chấp nhận PDF/JPG/PNG tối đa 10 MB.
+3. Dùng tài khoản mẫu trên [màn hình đăng nhập](./SupplierPortal/dang-nhap.html): `saoviet / 123456` để vào các trang sau đăng nhập; `phuongnam / 123456` để kiểm tra trường hợp hồ sơ đang chờ duyệt bị chặn đăng nhập.
+4. Sau khi đăng nhập, dùng menu **Tổng quan**, **Lời mời chào giá** và **Hóa đơn & thanh toán**. Trong lời mời, mở chi tiết RFQ và lần phát hành hiện hành; chọn tham gia để lập báo giá, hoặc từ chối. Có thể báo giá một phần mặt hàng, xem hệ thống tính tiền/VAT, rồi nộp hoặc nộp lại trước hạn.
+5. Trong [Hóa đơn & thanh toán](./SupplierPortal/hoa-don-thanh-toan.html), chọn PO đã phát hành, nhập thông tin và chọn tệp hóa đơn để nộp. Bảng bên dưới dùng để tra cứu hóa đơn cùng tiến độ thanh toán; dữ liệu tiến độ chỉ đọc.
+
+### Giải thích nghiệp vụ SupplierPortal
+
+- Hồ sơ nhà cung cấp được xét duyệt trước khi cấp tài khoản. Chỉ tài khoản đã được duyệt mới được đăng nhập và xem lời mời; một nhà cung cấp chỉ có một hồ sơ theo mã số thuế.
+- Lời mời gắn với một RFQ và lần phát hành. Báo giá phải thuộc lần phát hành hiện hành, gửi trước hạn và đáp ứng thời hạn hiệu lực tối thiểu. Có thể chào một phần mặt hàng; nếu nộp lại đúng hạn, bản mới nhất của lần phát hành đó có hiệu lực. Trạng thái phản hồi gồm `PENDING`, `SUBMITTED` và `DECLINED`.
+- Hóa đơn chỉ được nộp cho PO của nhà cung cấp đang đăng nhập và đã phát hành (`ISSUED`). Giá trị hóa đơn không được vượt phần giá trị PO chưa lập hóa đơn; hóa đơn trùng bị từ chối.
+- **Còn được lập hóa đơn** là giá trị PO chưa được tính vào hóa đơn đã nộp, không phải dư nợ thanh toán. Tiến độ thanh toán, số tiền đã trả và số còn phải thanh toán do hệ thống nội bộ cung cấp và nhà cung cấp chỉ xem.
+- Portal trong repository là mock UI: trạng thái đăng ký/báo giá/hóa đơn được lưu cục bộ trên trình duyệt; chọn tệp không tải tệp lên máy chủ. Không có xét duyệt nội bộ, gửi email, cấp tài khoản hay đồng bộ thực tế. Tài khoản mẫu chỉ để thử luồng giao diện, không dùng cho hệ thống thật.
 
 ## Cách chạy demo nhanh
 
