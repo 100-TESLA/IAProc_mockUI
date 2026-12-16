@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Đăng nhập Nhà cung cấp</title>
+  <link rel="stylesheet" href="portal.css" />
+  <script src="portal.js" defer></script>
+</head>
+<body data-page="login">
+  <header class="portal-header">
+    <div class="portal-brand">Cổng Nhà cung cấp</div>
+    <div class="portal-account"><a href="index.html">Trang chủ</a><a href="dang-ky.html">Đăng ký hồ sơ nhà cung cấp</a></div>
+  </header>
+  <main class="portal-main auth-main">
+    <section class="panel auth-panel">
+      <div class="panel-heading"><h1>Đăng nhập nhà cung cấp</h1></div>
+      <form class="panel-body" id="loginForm" novalidate>
+        <p class="muted">Chỉ tài khoản được cấp sau khi hồ sơ nhà cung cấp đã được phê duyệt mới có thể đăng nhập.</p>
+        <div class="field"><label for="username">Tên đăng nhập *</label><input id="username" name="username" autocomplete="username" required /><div class="field-error" data-error-for="username" aria-live="polite"></div></div>
+        <div class="field" style="margin-top:14px"><label for="password">Mật khẩu *</label><input id="password" name="password" type="password" autocomplete="current-password" required /><div class="field-error" data-error-for="password" aria-live="polite"></div></div>
+        <div id="loginError" class="field-error" role="alert" aria-live="assertive"></div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Đăng nhập</button></div>
+      </form>
+    </section>
+    <section class="notice auth-note">
+      <strong>Thông tin đăng nhập dùng thử</strong>
+      <p>Tài khoản đã duyệt: <code>saoviet</code> · mật khẩu <code>123456</code>.</p>
+      <p>Tài khoản <code>phuongnam</code> mô phỏng hồ sơ đang chờ duyệt và chưa được phép đăng nhập.</p>
+      <p>Đây là giao diện minh họa; không sử dụng thông tin này cho hệ thống thật.</p>
+    </section>
+  </main>
+  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

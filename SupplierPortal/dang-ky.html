@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Đăng ký hồ sơ Nhà cung cấp</title>
+  <link rel="stylesheet" href="portal.css" />
+  <script src="portal.js" defer></script>
+</head>
+<body data-page="registration">
+  <header class="portal-header">
+    <div class="portal-brand">IAProc — Cổng đăng ký Nhà cung cấp</div>
+    <div class="portal-account"><a href="index.html">Trang chủ</a><a href="dang-nhap.html">Đăng nhập</a></div>
+  </header>
+  <main class="portal-main">
+    <div class="page-heading">
+      <div><h1>Đăng ký hồ sơ nhà cung cấp</h1><p class="muted">Khai báo thông tin doanh nghiệp, đầu mối liên hệ và tải tài liệu pháp lý để Bộ phận mua sắm xét duyệt.</p></div>
+    </div>
+    <div class="notice" id="registrationNotice" role="status">
+      Sau khi gửi, hồ sơ được chuyển về hệ thống nội bộ. Tài khoản đăng nhập chỉ được cấp khi hồ sơ đã được phê duyệt.
+    </div>
+    <section class="panel" id="applicationStatusPanel">
+      <div class="panel-heading"><h2>Theo dõi hồ sơ đã gửi</h2></div>
+      <div class="panel-body" id="applicationStatus"><p class="muted">Chưa gửi hồ sơ đăng ký nào trên trình duyệt này.</p></div>
+    </section>
+    <form class="panel" id="registrationForm" novalidate>
+      <div class="panel-heading"><h2>Thông tin đăng ký</h2></div>
+      <div class="panel-body">
+        <h3 class="form-section">Thông tin doanh nghiệp</h3>
+        <div class="form-grid">
+          <div class="field"><label for="legalName">Tên doanh nghiệp theo pháp lý *</label><input id="legalName" name="legalName" autocomplete="organization" required /><div class="field-error" data-error-for="legalName" aria-live="polite"></div></div>
+          <div class="field"><label for="taxCode">Mã số thuế *</label><input id="taxCode" name="taxCode" inputmode="numeric" maxlength="14" required /><div class="field-error" data-error-for="taxCode" aria-live="polite"></div></div>
+          <div class="field field-full"><label for="headquartersAddress">Địa chỉ trụ sở chính *</label><input id="headquartersAddress" name="headquartersAddress" autocomplete="street-address" required /><div class="field-error" data-error-for="headquartersAddress" aria-live="polite"></div></div>
+          <div class="field"><label for="supplierType">Loại nhà cung cấp dự kiến *</label><select id="supplierType" name="supplierType" required><option value="">Chọn loại nhà cung cấp</option><option>Thiết bị CNTT</option><option>Văn phòng phẩm</option><option>Xây dựng</option><option>Dịch vụ bảo trì</option></select><p class="hint">Bộ phận mua sắm sẽ xác nhận loại NCC khi xét duyệt.</p><div class="field-error" data-error-for="supplierType" aria-live="polite"></div></div>
+          <div class="field"><label for="itemCategories">Ngành hàng cung cấp *</label><select id="itemCategories" name="itemCategories" multiple size="4" required><option>Máy tính và thiết bị CNTT</option><option>Thiết bị mạng</option><option>Văn phòng phẩm</option><option>Dịch vụ bảo trì</option><option>Thiết bị xây dựng</option></select><p class="hint">Giữ Ctrl hoặc Command để chọn nhiều ngành hàng.</p><div class="field-error" data-error-for="itemCategories" aria-live="polite"></div></div>
+          <div class="field"><label for="transactionPhone">Điện thoại giao dịch *</label><input id="transactionPhone" name="transactionPhone" type="tel" autocomplete="tel" required /><div class="field-error" data-error-for="transactionPhone" aria-live="polite"></div></div>
+          <div class="field"><label for="transactionEmail">Email giao dịch *</label><input id="transactionEmail" name="transactionEmail" type="email" autocomplete="email" required /><div class="field-error" data-error-for="transactionEmail" aria-live="polite"></div></div>
+        </div>
+        <h3 class="form-section">Người liên hệ</h3>
+        <div class="form-grid">
+          <div class="field"><label for="contactName">Họ tên người liên hệ chính *</label><input id="contactName" name="contactName" required /><div class="field-error" data-error-for="contactName" aria-live="polite"></div></div>
+          <div class="field"><label for="contactPosition">Chức vụ *</label><input id="contactPosition" name="contactPosition" required /><div class="field-error" data-error-for="contactPosition" aria-live="polite"></div></div>
+          <div class="field"><label for="contactPhone">Điện thoại người liên hệ *</label><input id="contactPhone" name="contactPhone" type="tel" required /><div class="field-error" data-error-for="contactPhone" aria-live="polite"></div></div>
+          <div class="field"><label for="contactEmail">Email người liên hệ *</label><input id="contactEmail" name="contactEmail" type="email" required /><div class="field-error" data-error-for="contactEmail" aria-live="polite"></div></div>
+          <div class="field field-full">
+            <label class="inline-check"><input name="legalRepresentative" type="checkbox" /> Người liên hệ này cũng là người đại diện theo pháp luật</label>
+          </div>
+        </div>
+        <h3 class="form-section">Tài khoản ngân hàng nhận thanh toán</h3>
+        <div class="form-grid">
+          <div class="field"><label for="accountNumber">Số tài khoản *</label><input id="accountNumber" name="accountNumber" inputmode="numeric" required /><div class="field-error" data-error-for="accountNumber" aria-live="polite"></div></div>
+          <div class="field"><label for="bankName">Tên ngân hàng *</label><input id="bankName" name="bankName" required /><div class="field-error" data-error-for="bankName" aria-live="polite"></div></div>
+          <div class="field"><label for="branchName">Chi nhánh</label><input id="branchName" name="branchName" /></div>
+          <div class="field"><label for="beneficiaryName">Tên chủ tài khoản *</label><input id="beneficiaryName" name="beneficiaryName" required /><div class="field-error" data-error-for="beneficiaryName" aria-live="polite"></div></div>
+        </div>
+        <h3 class="form-section">Tài liệu pháp lý</h3>
+        <div class="form-grid">
+          <div class="field"><label for="documentType">Loại tài liệu *</label><select id="documentType" name="documentType" required><option value="">Chọn loại tài liệu</option><option>Giấy chứng nhận đăng ký doanh nghiệp</option><option>Chứng từ mã số thuế</option><option>Giấy ủy quyền</option><option>Tài liệu pháp lý khác</option></select><div class="field-error" data-error-for="documentType" aria-live="polite"></div></div>
+          <div class="field"><label for="documentIssueDate">Ngày cấp</label><input id="documentIssueDate" name="documentIssueDate" type="date" /></div>
+          <div class="field"><label for="documentExpiryDate">Ngày hết hạn</label><input id="documentExpiryDate" name="documentExpiryDate" type="date" /><div class="field-error" data-error-for="documentExpiryDate" aria-live="polite"></div></div>
+          <div class="field field-full"><label for="legalDocuments">Tệp tài liệu pháp lý *</label><input id="legalDocuments" name="legalDocuments" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required /><p class="hint">Tải lên giấy chứng nhận đăng ký doanh nghiệp và tài liệu liên quan. Mỗi tệp tối đa 10 MB.</p><div class="field-error" data-error-for="legalDocuments" aria-live="polite"></div></div>
+          <div class="field field-full"><label for="documentDescription">Mô tả tài liệu</label><textarea id="documentDescription" name="documentDescription" rows="2"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Gửi hồ sơ đăng ký</button></div>
+        <p class="file-note">Bản demo chỉ kiểm tra tên và loại tệp trong trình duyệt; không tải tệp lên máy chủ.</p>
+      </div>
+    </form>
+  </main>
+  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Tổng quan Cổng Nhà cung cấp</title>
+  <link rel="stylesheet" href="portal.css" />
+  <script src="portal.js" defer></script>
+</head>
+<body data-page="overview" class="auth-pending">
+  <header class="portal-header">
+    <div class="portal-brand">Cổng Nhà cung cấp</div>
+    <div class="portal-account"><strong id="accountName">Công ty Sao Việt</strong><a href="index.html" data-logout>Đăng xuất</a></div>
+  </header>
+  <nav class="portal-nav" aria-label="Điều hướng Cổng Nhà cung cấp">
+    <a href="tong-quan.html" aria-current="page">Tổng quan</a>
+    <a href="loi-moi-chao-gia.html">Lời mời chào giá</a>
+    <a href="hoa-don-thanh-toan.html">Hóa đơn &amp; thanh toán</a>
+  </nav>
+  <main class="portal-main">
+    <div class="page-heading">
+      <div>
+        <h1>Tổng quan nhà cung cấp</h1>
+        <p class="muted">Theo dõi lời mời, báo giá đã nộp, đơn đặt hàng và tiến độ thanh toán của doanh nghiệp.</p>
+      </div>
+      <a class="button button-primary" href="loi-moi-chao-gia.html">Xem lời mời chào giá</a>
+    </div>
+    <div class="notice" role="note">
+      <strong>Đang xem dữ liệu demo của Công ty Sao Việt.</strong>
+      <span> Portal thật chỉ cho phép tài khoản đã được duyệt xem dữ liệu của chính nhà cung cấp.</span>
+    </div>
+    <section class="metric-grid" aria-label="Tóm tắt hoạt động">
+      <article class="metric"><div class="metric-label">Lời mời cần phản hồi</div><div class="metric-value" id="pendingInvitationCount">—</div><div class="muted">Đang còn hạn nộp báo giá</div></article>
+      <article class="metric"><div class="metric-label">Báo giá đã nộp</div><div class="metric-value" id="submittedQuoteCount">—</div><div class="muted">Bản mới nhất theo lần phát hành</div></article>
+      <article class="metric"><div class="metric-label">PO đã phát hành</div><div class="metric-value" id="issuedOrderCount">—</div><div class="muted">Đủ điều kiện nộp hóa đơn</div></article>
+      <article class="metric"><div class="metric-label">Giá trị còn phải thanh toán</div><div class="metric-value" id="unpaidTotal">—</div><div class="muted">Theo dữ liệu tiến độ đồng bộ</div></article>
+    </section>
+    <div class="grid-two">
+      <section class="panel">
+        <div class="panel-heading"><h2>Lời mời chào giá gần đây</h2><a href="loi-moi-chao-gia.html">Xem tất cả</a></div>
+        <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Mã RFQ</th><th>Lần phát hành</th><th>Hạn nộp</th><th>Phản hồi</th></tr></thead><tbody id="overviewInvitations"></tbody></table></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>Thông báo của tôi</h2></div>
+        <div class="panel-body"><ul class="timeline" id="notificationList"></ul></div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="panel-heading"><h2>Hóa đơn và thanh toán gần đây</h2><a href="hoa-don-thanh-toan.html">Tra cứu chi tiết</a></div>
+      <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Số hóa đơn</th><th>Đơn đặt hàng</th><th>Giá trị hóa đơn</th><th>Trạng thái thanh toán</th><th>Còn phải thanh toán</th></tr></thead><tbody id="overviewInvoices"></tbody></table></div></div>
+    </section>
+  </main>
+  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

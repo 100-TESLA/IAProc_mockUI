@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc — Lời mời chào giá</title>
+  <link rel="stylesheet" href="portal.css" />
+  <script src="portal.js" defer></script>
+</head>
+<body data-page="quotations" class="auth-pending">
+  <header class="portal-header">
+    <div class="portal-brand">Cổng Nhà cung cấp</div>
+    <div class="portal-account"><strong id="accountName">Công ty Sao Việt</strong><a href="index.html" data-logout>Đăng xuất</a></div>
+  </header>
+  <nav class="portal-nav" aria-label="Điều hướng Cổng Nhà cung cấp">
+    <a href="tong-quan.html">Tổng quan</a>
+    <a href="loi-moi-chao-gia.html" aria-current="page">Lời mời chào giá</a>
+    <a href="hoa-don-thanh-toan.html">Hóa đơn &amp; thanh toán</a>
+  </nav>
+  <main class="portal-main">
+    <div class="page-heading"><div><h1>Tiếp nhận lời mời và nộp báo giá</h1><p class="muted">Chỉ hiển thị lời mời gửi đến Công ty Sao Việt. Báo giá chỉ áp dụng cho lần phát hành hiện hành.</p></div></div>
+    <div class="notice" role="note">Hạn nộp, lần phát hành và tiêu chí do hệ thống nội bộ đồng bộ. Có thể nộp lại trước hạn; bản mới nhất của đúng lần phát hành sẽ được dùng.</div>
+    <section class="panel">
+      <div class="panel-heading"><h2>Lời mời chào giá</h2><span id="invitationCount" class="muted"></span></div>
+      <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Mã RFQ</th><th>Tên hồ sơ</th><th>Lần phát hành</th><th>Ngày phát hành</th><th>Hạn nộp</th><th>Trạng thái phản hồi</th><th>Thao tác</th></tr></thead><tbody id="invitationTable"></tbody></table></div></div>
+    </section>
+    <section class="panel" id="rfqDetails" hidden>
+      <div class="panel-heading"><h2 id="rfqTitle">Chi tiết hồ sơ chào giá</h2><button class="button" type="button" id="closeRfqDetails">Đóng chi tiết</button></div>
+      <div class="panel-body">
+        <div class="detail-grid" id="rfqMetadata"></div>
+        <h3 class="form-section">Mặt hàng yêu cầu báo giá</h3>
+        <div class="table-wrap"><table><thead><tr><th>Mã dòng</th><th>Mặt hàng / yêu cầu kỹ thuật</th><th>Số lượng</th><th>Ngày giao yêu cầu</th><th>Địa điểm giao</th></tr></thead><tbody id="rfqLines"></tbody></table></div>
+        <div class="grid-two" style="margin-top:14px">
+          <div><h3>Tiêu chí đánh giá</h3><div id="rfqCriteria"></div></div>
+          <div><h3>Điều khoản và tài liệu</h3><p id="rfqTerms"></p><ul id="rfqDocuments"></ul></div>
+        </div>
+        <div class="button-row" style="margin-top:14px">
+          <button class="button button-primary" type="button" id="startQuotation">Tham gia và lập báo giá</button>
+          <button class="button" type="button" id="declineInvitation">Từ chối chào giá</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="quotationArea" hidden>
+      <div class="panel-heading"><h2>Lập báo giá cho <span id="quotationRfqCode"></span></h2></div>
+      <form id="quotationForm" class="panel-body" novalidate>
+        <div id="quotationFormError" class="field-error field-full" role="alert" aria-live="assertive"></div>
+        <div class="form-grid">
+          <div class="field"><label for="supplierQuoteNumber">Số báo giá của nhà cung cấp *</label><input id="supplierQuoteNumber" name="supplierQuoteNumber" required /><div class="field-error" data-error-for="supplierQuoteNumber" aria-live="polite"></div></div>
+          <div class="field"><label for="quotationDate">Ngày nộp *</label><input id="quotationDate" name="quotationDate" type="date" required /><div class="field-error" data-error-for="quotationDate" aria-live="polite"></div></div>
+          <div class="field"><label for="validUntil">Báo giá có hiệu lực đến *</label><input id="validUntil" name="validUntil" type="date" required /><p id="validityHint" class="hint"></p><div class="field-error" data-error-for="validUntil" aria-live="polite"></div></div>
+          <div class="field"><label for="quotationCurrency">Loại tiền tệ</label><input id="quotationCurrency" name="quotationCurrency" readonly /></div>
+          <div class="field"><label for="paymentTerms">Điều khoản thanh toán *</label><input id="paymentTerms" name="paymentTerms" required /><div class="field-error" data-error-for="paymentTerms" aria-live="polite"></div></div>
+          <div class="field"><label for="deliveryTerms">Điều kiện giao hàng *</label><input id="deliveryTerms" name="deliveryTerms" required /><div class="field-error" data-error-for="deliveryTerms" aria-live="polite"></div></div>
+        </div>
+        <h3 class="form-section">Các dòng báo giá</h3>
+        <p class="hint">Có thể chào một phần mặt hàng. Chọn dòng muốn chào, nhập đầy đủ số lượng, đơn giá, VAT, thời gian giao và thông số.</p>
+        <div class="table-wrap"><table><thead><tr><th>Chọn</th><th>Mặt hàng yêu cầu</th><th>Số lượng chào *</th><th>Đơn giá *</th><th>VAT % *</th><th>Thành tiền gồm VAT</th><th>Nhãn hiệu / thông số chào *</th><th>Xuất xứ</th><th>Giao hàng (ngày) *</th><th>Bảo hành (tháng)</th></tr></thead><tbody id="quotationLines"></tbody></table></div>
+        <div class="totals" aria-live="polite">
+          <div><span>Tổng trước VAT</span><strong id="subtotalAmount">0 đ</strong></div>
+          <div><span>Tổng VAT</span><strong id="vatAmount">0 đ</strong></div>
+          <div><span>Tổng cộng</span><strong id="grandTotal">0 đ</strong></div>
+        </div>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="field field-full"><label for="quotationDocuments">Tài liệu báo giá đính kèm</label><input id="quotationDocuments" name="quotationDocuments" type="file" accept=".pdf,.xlsx,.docx,.jpg,.png" multiple /><p class="file-note">Tệp chỉ được chọn trong trình duyệt ở bản demo, chưa tải lên vùng lưu trữ.</p></div>
+          <div class="field field-full"><label for="quotationNotes">Ghi chú</label><textarea id="quotationNotes" name="quotationNotes"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="button" type="button" id="cancelQuotation">Hủy</button><button class="button button-primary" type="submit">Nộp báo giá</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><h2>Lịch sử các bản báo giá</h2></div>
+      <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Số báo giá</th><th>RFQ / lần phát hành</th><th>Phiên bản</th><th>Ngày nộp</th><th>Hiệu lực đến</th><th>Tổng cộng</th><th>Trạng thái</th></tr></thead><tbody id="quotationHistory"></tbody></table></div></div>
+    </section>
+  </main>
+  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

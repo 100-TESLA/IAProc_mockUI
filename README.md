@@ -12,11 +12,46 @@ Bộ giao diện mẫu (Mock UI) độc lập bằng HTML5, CSS thuần và Vani
 | **4. Đánh giá & Xếp hạng NCC** | [QLNCC/code-ui-10.html](./QLNCC/code-ui-10.html) | Bộ phận Mua sắm, Bộ phận Tài chính, Cấp phê duyệt | Quản lý kỳ đánh giá & tiêu chí chấm điểm (`0–100`), thực hiện chấm điểm (ràng buộc 1 lần/kỳ/nhân viên), tự động tính điểm trung bình & xếp hạng `Hạng A / B / C`, tra cứu kết quả 3 cấp. |
 | **5. Cổng thông tin Nhà cung cấp** | [QLNCC/code-ui-11.html](./QLNCC/code-ui-11.html) | Nhà cung cấp bên ngoài *(External Supplier Portal)* | Trang web độc lập bên ngoài: tự đăng ký 2 bước (nhập thông tin doanh nghiệp + tải ĐKKD, thiết lập tài khoản Portal), đăng nhập kiểm thử các trạng thái tài khoản, xem hồ sơ & gửi đề nghị cập nhật thông tin. |
 
+## Module 2: Quá trình mua sắm (QTMS)
+
+Mở [QTMS/index.html](./QTMS/index.html) trực tiếp trên trình duyệt để xem giao diện demo độc lập, không cần cài đặt hay chạy máy chủ. Mỗi mục của quá trình mua sắm là một trang HTML riêng; giao diện dùng chung được tách thành [QTMS/qtms.css](./QTMS/qtms.css) và [QTMS/qtms.js](./QTMS/qtms.js). Đường dẫn cũ [QTMS/code-ui-12.html](./QTMS/code-ui-12.html) vẫn chuyển đến trang tổng quan.
+
+| Mục | Trang |
+|---|---|
+| Tổng quan quá trình | [QTMS/index.html](./QTMS/index.html) |
+| Phiếu yêu cầu mua sắm | [QTMS/phieu-yeu-cau.html](./QTMS/phieu-yeu-cau.html) |
+| Hồ sơ chào giá | [QTMS/ho-so-chao-gia.html](./QTMS/ho-so-chao-gia.html) |
+| Đánh giá & lựa chọn NCC | [QTMS/danh-gia-ncc.html](./QTMS/danh-gia-ncc.html) |
+| Đề xuất & phê duyệt NCC | [QTMS/de-xuat-ncc.html](./QTMS/de-xuat-ncc.html) |
+| Hợp đồng | [QTMS/hop-dong.html](./QTMS/hop-dong.html) |
+| Đơn đặt hàng | [QTMS/don-dat-hang.html](./QTMS/don-dat-hang.html) |
+| Phê duyệt & phát hành PO | [QTMS/phe-duyet-po.html](./QTMS/phe-duyet-po.html) |
+| Nhận hàng & nghiệm thu | [QTMS/nhan-hang-nghiem-thu.html](./QTMS/nhan-hang-nghiem-thu.html) |
+
+IA được thể hiện như công cụ phân tích theo từng bước — đối chiếu báo giá và kiểm tra điều kiện ngân sách PO — có kết quả cùng căn cứ hiển thị ngay trong màn hình. IA không phải hộp chat, không tự chọn NCC thay người dùng và không tự phê duyệt.
+
+## Module 3: Cổng thông tin Nhà cung cấp (Supplier Portal)
+
+Mở [SupplierPortal/index.html](./SupplierPortal/index.html) để vào màn hình chào của Cổng Nhà cung cấp. Nhà cung cấp chưa đăng nhập chỉ chọn **Đăng ký hồ sơ** hoặc **Đăng nhập**; sau khi đăng nhập mới truy cập tổng quan, lời mời chào giá và hóa đơn/thanh toán.
+
+| Luồng | Trang |
+|---|---|
+| Màn hình vào cổng với lựa chọn đăng ký hoặc đăng nhập | [SupplierPortal/index.html](./SupplierPortal/index.html) |
+| Đăng nhập và kiểm tra điều kiện tài khoản đã được duyệt | [SupplierPortal/dang-nhap.html](./SupplierPortal/dang-nhap.html) |
+| Đăng ký hồ sơ, tải tài liệu pháp lý và theo dõi xét duyệt | [SupplierPortal/dang-ky.html](./SupplierPortal/dang-ky.html) |
+| Tổng quan sau đăng nhập | [SupplierPortal/tong-quan.html](./SupplierPortal/tong-quan.html) |
+| Xem lời mời, hồ sơ RFQ, lập/nộp lại hoặc từ chối báo giá | [SupplierPortal/loi-moi-chao-gia.html](./SupplierPortal/loi-moi-chao-gia.html) |
+| Nộp hóa đơn cho PO đã phát hành và tra cứu tiến độ thanh toán | [SupplierPortal/hoa-don-thanh-toan.html](./SupplierPortal/hoa-don-thanh-toan.html) |
+
+Giao diện tuân thủ bảng màu, góc vuông, trạng thái chữ thuần và quy tắc biểu mẫu từ [QLNCC/UI_RULES_QLNCC.md](./QLNCC/UI_RULES_QLNCC.md). Dữ liệu nghiệp vụ được lưu trong trình duyệt để trình diễn; tệp chọn trong biểu mẫu không được tải lên máy chủ. Portal thật cần xác thực tài khoản đã duyệt, phân quyền dữ liệu theo NCC và đồng bộ dữ liệu/tài liệu với hệ thống nội bộ.
+
+Quy ước demo đã chốt: nhà cung cấp chọn loại dự kiến và Bộ phận mua sắm xác nhận khi xét duyệt; số ngày hiệu lực tối thiểu tính từ hạn nộp RFQ; mã trạng thái thanh toán được hiển thị nguyên trạng theo dữ liệu nội bộ. Thông báo email chỉ được mô phỏng, không gửi email thật.
+
 ## Cách chạy demo nhanh
 
-1. Không cần cài đặt hay chạy build tool — mở trực tiếp bất kỳ file HTML nào trong thư mục `QLNCC/` bằng trình duyệt (Chrome, Edge, Firefox).
+1. Không cần cài đặt hay chạy build tool — mở trực tiếp bất kỳ file HTML nào trong thư mục `QLNCC/`, `QTMS/` hoặc `SupplierPortal/` bằng trình duyệt (Chrome, Edge, Firefox).
 2. Trên các màn hình nội bộ (`code-ui-7.html` đến `code-ui-10.html`), sử dụng thanh điều hướng bên trái (**Quản lý Nhà cung cấp**) để chuyển nhanh giữa 4 màn hình.
-3. Sử dụng dropdown **`Vai trò demo`** ở góc trên bên phải Top Header để chuyển đổi tức thì giữa 3 vai trò **`Bộ phận Tài chính`**, **`Bộ phận Mua sắm`** và **`Cấp phê duyệt`** nhằm kiểm thử ẩn/hiện quyền thao tác.
+3. Trên QLNCC, dropdown **`Vai trò demo`** giữ 3 vai trò **`Bộ phận Tài chính`**, **`Bộ phận Mua sắm`** và **`Cấp phê duyệt`**. QTMS có thêm **`Bộ phận yêu cầu`** để kiểm thử lập và gửi PYC.
 
 ## Kịch bản demo nghiệp vụ trọn luồng (5 bước)
 
