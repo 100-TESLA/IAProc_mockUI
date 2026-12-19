@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IAProc — Hóa đơn và thanh toán</title>
+  <title>IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</title>
   <link rel="stylesheet" href="portal.css" />
   <script src="portal.js" defer></script>
 </head>
 <body data-page="invoices" class="auth-pending">
   <header class="portal-header">
-    <div class="portal-brand">Cổng Nhà cung cấp</div>
+    <div class="portal-brand">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</div>
     <div class="portal-account"><strong id="accountName">Công ty Sao Việt</strong><a href="index.html" data-logout>Đăng xuất</a></div>
   </header>
   <nav class="portal-nav" aria-label="Điều hướng Cổng Nhà cung cấp">
     <a href="tong-quan.html">Tổng quan</a>
     <a href="loi-moi-chao-gia.html">Lời mời chào giá</a>
     <a href="hoa-don-thanh-toan.html" aria-current="page">Hóa đơn &amp; thanh toán</a>
+    <a href="thong-tin-nha-cung-cap.html">Thông tin nhà cung cấp</a>
   </nav>
   <main class="portal-main">
     <div class="page-heading"><div><h1>Nộp hóa đơn và tra cứu tiến độ thanh toán</h1><p class="muted">Chỉ các đơn đặt hàng đã phát hành thuộc Công ty Sao Việt mới đủ điều kiện nộp hóa đơn.</p></div></div>
@@ -28,6 +29,7 @@
         <div class="field"><label for="invoiceDate">Ngày hóa đơn *</label><input id="invoiceDate" name="invoiceDate" type="date" required /><div class="field-error" data-error-for="invoiceDate" aria-live="polite"></div></div>
         <div class="field"><label for="invoiceAmount">Giá trị hóa đơn (đã gồm thuế) *</label><input id="invoiceAmount" name="invoiceAmount" type="number" min="1" step="1" inputmode="numeric" required /><div class="field-error" data-error-for="invoiceAmount" aria-live="polite"></div></div>
         <div class="field"><label for="invoiceTaxAmount">Tiền thuế</label><input id="invoiceTaxAmount" name="taxAmount" type="number" min="0" step="1" inputmode="numeric" value="0" /><div class="field-error" data-error-for="taxAmount" aria-live="polite"></div></div>
+        <div class="field"><label for="invoiceCurrency">Loại tiền tệ</label><input id="invoiceCurrency" name="currencyCode" readonly /></div>
         <div class="field field-full"><label for="invoiceFile">Tệp hóa đơn *</label><input id="invoiceFile" name="invoiceFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required /><p class="hint">Chấp nhận PDF, JPG hoặc PNG; dung lượng tối đa 10 MB.</p><div class="field-error" data-error-for="invoiceFile" aria-live="polite"></div></div>
         <div class="field field-full"><label for="invoiceRemarks">Ghi chú</label><textarea id="invoiceRemarks" name="remarks"></textarea></div>
         <div class="notice field-full" id="invoiceOrderSummary" aria-live="polite"></div>
@@ -44,7 +46,7 @@
       <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Mã PO</th><th>Ngày phát hành</th><th>Giá trị PO</th><th>Đã lập hóa đơn</th><th>Còn được lập hóa đơn</th><th>Trạng thái PO</th></tr></thead><tbody id="orderTable"></tbody></table></div></div>
     </section>
   </main>
-  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
+  <footer class="portal-footer">IAProc - Cổng thông tin Nhà cung cấp</footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

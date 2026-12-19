@@ -27,7 +27,6 @@
           <a class="nav-item" href="#">Thanh toán &amp; Tạm ứng</a>
         </nav>
       </div>
-      <div class="sidebar-footer">IAProc v1.0</div>
     </aside>
     <main class="main-container">
       <header class="top-header">
@@ -45,7 +44,7 @@
       </header>
       <div class="workspace">
         <header class="page-heading">
-          <div><h1 id="pageTitle">Tổng quan quá trình mua sắm</h1><p id="pageDescription">Theo dõi yêu cầu, chào giá, lựa chọn nhà cung cấp, hợp đồng, đơn hàng và nghiệm thu.</p></div>
+          <div><h1 id="pageTitle">Tổng quan quá trình mua sắm</h1><p id="pageDescription">Theo dõi yêu cầu, chào giá, lựa chọn nhà cung cấp, hợp đồng và đơn hàng.</p></div>
         </header>
         <nav class="section-nav" aria-label="Các chức năng quá trình mua sắm">
           <a class="section-tab" data-page-link="overview" href="index.html">Tổng quan</a>
@@ -56,38 +55,15 @@
           <a class="section-tab" data-page-link="contracts" href="hop-dong.html">Hợp đồng</a>
           <a class="section-tab" data-page-link="orders" href="don-dat-hang.html">Đơn đặt hàng</a>
           <a class="section-tab" data-page-link="po-approval" href="phe-duyet-po.html">Duyệt &amp; phát hành</a>
-          <a class="section-tab" data-page-link="receipts" href="nhan-hang-nghiem-thu.html">Nhận hàng</a>
-        </nav>
-        <nav class="flow-strip" aria-label="Tiến trình mua sắm">
-          <a class="flow-step" data-flow-link="requests" href="phieu-yeu-cau.html">01 · Yêu cầu<small>Lập và phê duyệt PYC</small></a>
-          <a class="flow-step" data-flow-link="rfq" href="ho-so-chao-gia.html">02 · Chào giá<small>Phân luồng, gom PYC, phát hành</small></a>
-          <a class="flow-step" data-flow-link="quotations" href="danh-gia-ncc.html">03 · Đánh giá<small>Tiếp nhận và so sánh báo giá</small></a>
-          <a class="flow-step" data-flow-link="proposals" href="de-xuat-ncc.html">04 · Đề xuất NCC<small>Chọn theo mặt hàng, trình duyệt</small></a>
-          <a class="flow-step" data-flow-link="contracts" href="hop-dong.html">05 · Hợp đồng<small>Đàm phán và ghi nhận kết quả</small></a>
-          <a class="flow-step" data-flow-link="orders" href="don-dat-hang.html">06 · Đặt hàng<small>Lập PO, kiểm tra ngân sách</small></a>
-          <a class="flow-step" data-flow-link="po-approval" href="phe-duyet-po.html">07 · Phát hành<small>Duyệt, kích hoạt, gửi PO</small></a>
-          <a class="flow-step" data-flow-link="receipts" href="nhan-hang-nghiem-thu.html">08 · Tiếp nhận<small>Ghi nhận giao hàng, nghiệm thu</small></a>
         </nav>
         <section class="metric-grid" aria-label="Tổng quan chỉ số">
           <article class="metric-card"><div class="metric-label">PYC đang xử lý</div><div class="metric-value" id="metricRequests">—</div><div class="metric-note">Nháp, chờ duyệt hoặc trả về</div></article>
           <article class="metric-card"><div class="metric-label">RFQ đang chào giá</div><div class="metric-value" id="metricRfqs">—</div><div class="metric-note">Theo dõi kỳ phát hành hiện hành</div></article>
           <article class="metric-card"><div class="metric-label">PO cần xử lý</div><div class="metric-value" id="metricOrders">—</div><div class="metric-note">Ngân sách, phê duyệt hoặc phát hành</div></article>
-          <article class="metric-card"><div class="metric-label">Đợt nhận hàng</div><div class="metric-value" id="metricReceipts">—</div><div class="metric-note">Có kết quả nghiệm thu cần theo dõi</div></article>
         </section>
         <section class="panel">
           <div class="panel-heading"><h2>Danh sách việc cần xử lý</h2></div>
           <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Chặng</th><th>Việc cần làm</th><th>Trạng thái</th><th>Điều hướng</th></tr></thead><tbody id="workQueue"></tbody></table></div></div>
-        </section>
-        <section class="split-grid">
-          <section class="panel"><div class="panel-heading"><h2>Luồng xử lý theo nghiệp vụ</h2></div><div class="panel-body">
-            <div class="timeline">
-              <div class="timeline-row"><div class="timeline-date">Bộ phận yêu cầu</div><div>Lập PYC theo kế hoạch đã duyệt; gửi phê duyệt, nhận trả về hoặc theo dõi quyết định.</div></div>
-              <div class="timeline-row"><div class="timeline-date">Bộ phận mua sắm</div><div>Tiếp nhận PYC; tách dòng có hợp đồng khung và chưa có hợp đồng; gom phần cần chào giá.</div></div>
-              <div class="timeline-row"><div class="timeline-date">IA hỗ trợ</div><div>Đối chiếu báo giá theo yêu cầu bắt buộc, đề xuất theo từng mặt hàng và kiểm tra ngân sách từng dòng PO.</div></div>
-              <div class="timeline-row"><div class="timeline-date">Phê duyệt</div><div>Xem căn cứ và quyết định ở từng chặng; mọi lần trả về hoặc từ chối cần có ý kiến.</div></div>
-            </div>
-          </div></section>
-          <aside class="ia-panel"><h2>IA hỗ trợ, con người quyết định</h2><p>Phân tích của IA hiển thị ngay tại bảng báo giá và kết quả kiểm tra ngân sách; không dùng hộp chat.</p><ul class="check-list"><li>IA chỉ đề xuất từ báo giá đã tiếp nhận và đạt yêu cầu bắt buộc.</li><li>Giá vượt dự toán được cảnh báo, không tự động loại báo giá.</li><li>PO chỉ được trình duyệt khi kết quả ngân sách hợp lệ; IA không phê duyệt PO.</li></ul></aside>
         </section>
       </div>
     </main>

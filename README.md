@@ -26,7 +26,6 @@ Mở [QTMS/index.html](./QTMS/index.html) trực tiếp trên trình duyệt đ�
 | Hợp đồng | [QTMS/hop-dong.html](./QTMS/hop-dong.html) |
 | Đơn đặt hàng | [QTMS/don-dat-hang.html](./QTMS/don-dat-hang.html) |
 | Phê duyệt & phát hành PO | [QTMS/phe-duyet-po.html](./QTMS/phe-duyet-po.html) |
-| Nhận hàng & nghiệm thu | [QTMS/nhan-hang-nghiem-thu.html](./QTMS/nhan-hang-nghiem-thu.html) |
 
 IA được thể hiện như công cụ phân tích theo từng bước — đối chiếu báo giá và kiểm tra điều kiện ngân sách PO — có kết quả cùng căn cứ hiển thị ngay trong màn hình. IA không phải hộp chat, không tự chọn NCC thay người dùng và không tự phê duyệt.
 
@@ -39,16 +38,16 @@ IA được thể hiện như công cụ phân tích theo từng bước — đ�
 5. Ở [Đề xuất NCC](./QTMS/de-xuat-ncc.html), chọn nhà cung cấp theo từng mặt hàng, ghi căn cứ và trình duyệt. **Cấp phê duyệt** quyết định duyệt, trả về hoặc từ chối đề xuất.
 6. Với đề xuất đã duyệt, ở [Hợp đồng](./QTMS/hop-dong.html), tạo hồ sơ và ghi nhận kết quả đàm phán/ký kết. Các kết quả đàm phán được nhập vào demo, không thực hiện giao dịch với nhà cung cấp thật.
 7. Ở [Đơn đặt hàng](./QTMS/don-dat-hang.html), lập PO từ hợp đồng hoặc đề xuất đã duyệt, sau đó chạy kiểm tra ngân sách. Sang [Duyệt & phát hành](./QTMS/phe-duyet-po.html), **Cấp phê duyệt** xem căn cứ và quyết định; **Bộ phận Mua sắm** phát hành PO sau khi được duyệt.
-8. Ở [Nhận hàng & nghiệm thu](./QTMS/nhan-hang-nghiem-thu.html), lập phiếu cho PO đã phát hành, ghi số lượng nhận, đạt và không đạt; nhập lý do/ghi chú khi có hàng không đạt.
+
 
 ### Giải thích nghiệp vụ QTMS
 
-- QTMS mô phỏng quy trình từ nhu cầu mua sắm đến nghiệm thu: **PYC → RFQ → báo giá/đánh giá → đề xuất NCC → hợp đồng → PO → phê duyệt/phát hành → nhận hàng**. Mỗi chặng có trang riêng nhưng liên kết qua hồ sơ và trạng thái.
+- QTMS mô phỏng quy trình từ nhu cầu mua sắm đến phát hành PO: **PYC → RFQ → báo giá/đánh giá → đề xuất NCC → hợp đồng → PO → phê duyệt/phát hành**. Mỗi chặng có trang riêng nhưng liên kết qua hồ sơ và trạng thái.
 - PYC được duyệt mới có thể tiếp nhận để mua sắm. Việc phân luồng thực hiện theo từng dòng hàng, vì vậy một PYC có thể có dòng mua theo hợp đồng khung và dòng khác phải chào giá cạnh tranh.
 - Báo giá chỉ được so sánh trong phạm vi RFQ và lần phát hành tương ứng. IA đưa ra phân tích hỗ trợ; giá vượt dự toán là cảnh báo chứ không tự loại nhà cung cấp. Người phụ trách chọn NCC và ghi giải trình nếu lựa chọn khác khuyến nghị IA.
 - Kiểm tra ngân sách PO áp dụng theo từng dòng: ngân sách phải được duyệt, còn hiệu lực, không bị đóng băng, khớp đơn vị chịu phí và còn hạn mức sau khi tính các PO đã chiếm dụng. Chỉ PO đạt kiểm tra mới được trình phê duyệt; IA không thay cấp phê duyệt.
-- Hợp đồng ghi nhận đề xuất đã duyệt và kết quả đàm phán. PO được lập từ nguồn đã duyệt; việc PO được duyệt và việc Bộ phận Mua sắm phát hành là hai bước riêng. Chỉ PO đã phát hành mới được lập phiếu nhận hàng.
-- Phiếu nhận hàng đối chiếu số lượng thực nhận với số lượng nghiệm thu đạt/không đạt; tổng số lượng đánh giá phải bằng số nhận và không vượt phần còn lại của PO.
+- Hợp đồng ghi nhận đề xuất đã duyệt và kết quả đàm phán. PO được lập từ nguồn đã duyệt; việc PO được duyệt và việc Bộ phận Mua sắm phát hành là hai bước riêng.
+
 - Bộ chọn **Vai trò demo** chỉ mô phỏng quyền thao tác trên giao diện, không phải đăng nhập hay phân quyền an toàn thực tế.
 
 ## Module 3: Cổng thông tin Nhà cung cấp (Supplier Portal)

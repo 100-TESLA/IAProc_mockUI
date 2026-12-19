@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</title>
+  <link rel="stylesheet" href="portal.css" />
+  <script src="portal.js" defer></script>
+</head>
+<body data-page="supplier-profile" class="auth-pending">
+  <header class="portal-header">
+    <div class="portal-brand">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</div>
+    <div class="portal-account"><strong id="accountName">Công ty Sao Việt</strong><a href="index.html" data-logout>Đăng xuất</a></div>
+  </header>
+  <nav class="portal-nav" aria-label="Điều hướng Cổng Nhà cung cấp">
+    <a href="tong-quan.html">Tổng quan</a>
+    <a href="loi-moi-chao-gia.html">Lời mời chào giá</a>
+    <a href="hoa-don-thanh-toan.html">Hóa đơn &amp; thanh toán</a>
+    <a href="thong-tin-nha-cung-cap.html" aria-current="page">Thông tin nhà cung cấp</a>
+  </nav>
+  <main class="portal-main">
+    <section id="viewProfile" class="portal-card" aria-labelledby="view3Title">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <div class="step-label">Hồ sơ Nhà cung cấp hiện hành</div>
+          <h1 id="view3Title" class="view-title">Thông tin doanh nghiệp đã xác thực</h1>
+        </div>
+        <button type="button" id="btnStartEditProfile" class="btn btn-primary">Đề nghị cập nhật thông tin</button>
+      </div>
+
+      <div id="profileStatusSummary" class="summary-grid"></div>
+      <div id="profilePendingUpdateNotice" class="notice-box" hidden>
+        Yêu cầu cập nhật thông tin gần nhất của doanh nghiệp đã được gửi tới Bộ phận Tài chính để kiểm tra trước khi có hiệu lực.
+      </div>
+      <div id="profileErrorBox" class="error-box" role="alert" hidden></div>
+
+      <h2 class="section-title">Thông tin chung &amp; Liên hệ giao dịch</h2>
+      <div class="form-grid-2">
+        <div class="form-field">
+          <label for="profCode">Mã nhà cung cấp</label>
+          <input type="text" id="profCode" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profTaxCode">Mã số thuế (đã đối chiếu OCR MST)</label>
+          <input type="text" id="profTaxCode" class="form-input" disabled />
+        </div>
+        <div class="form-field is-full">
+          <label for="profName">Tên nhà cung cấp <span class="req">*</span></label>
+          <input type="text" id="profName" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profCategory">Loại nhà cung cấp <span class="req">*</span></label>
+          <select id="profCategory" class="form-select" disabled>
+            <option value="Thiết bị CNTT">Thiết bị CNTT</option>
+            <option value="Văn phòng phẩm">Văn phòng phẩm</option>
+            <option value="Xây dựng">Xây dựng</option>
+            <option value="Dịch vụ bảo trì">Dịch vụ bảo trì</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="profLegalRep">Người đại diện pháp luật <span class="req">*</span></label>
+          <input type="text" id="profLegalRep" class="form-input" disabled />
+        </div>
+        <div class="form-field is-full">
+          <label for="profAddress">Địa chỉ trụ sở chính <span class="req">*</span></label>
+          <input type="text" id="profAddress" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profContactName">Người liên hệ <span class="req">*</span></label>
+          <input type="text" id="profContactName" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profPhone">Số điện thoại giao dịch <span class="req">*</span></label>
+          <input type="text" id="profPhone" class="form-input" disabled />
+        </div>
+        <div class="form-field is-full">
+          <label for="profEmail">Email giao dịch <span class="req">*</span></label>
+          <input type="email" id="profEmail" class="form-input" disabled />
+        </div>
+      </div>
+
+      <h2 class="section-title">Thông tin tài khoản ngân hàng thanh toán</h2>
+      <div class="form-grid-2">
+        <div class="form-field">
+          <label for="profBankAccount">Số tài khoản <span class="req">*</span></label>
+          <input type="text" id="profBankAccount" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profBankName">Ngân hàng <span class="req">*</span></label>
+          <input type="text" id="profBankName" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profBankBranch">Chi nhánh <span class="req">*</span></label>
+          <input type="text" id="profBankBranch" class="form-input" disabled />
+        </div>
+        <div class="form-field">
+          <label for="profBankHolder">Người thụ hưởng <span class="req">*</span></label>
+          <input type="text" id="profBankHolder" class="form-input" disabled />
+        </div>
+      </div>
+
+      <h2 class="section-title">Chứng từ pháp lý hiện tại (Giấy chứng nhận ĐKKD)</h2>
+      <div class="file-info-bar">
+        <div>
+          <span>Tệp hiện hành: </span>
+          <strong id="profDkkdName"></strong>
+          <span id="profDkkdSize" class="text-muted"></span>
+        </div>
+        <div id="profUploadAction" hidden>
+          <input type="file" id="profDkkdInput" accept=".pdf,.jpg,.jpeg,.png" hidden />
+          <button type="button" id="btnUploadNewDkkd" class="btn btn-sm">Tải tệp ĐKKD mới</button>
+        </div>
+      </div>
+
+      <div id="profileEditFooter" class="actions-row" hidden>
+        <button type="button" id="btnCancelEditProfile" class="btn">Hủy</button>
+        <button type="button" id="btnSubmitProfileUpdate" class="btn btn-primary">Gửi yêu cầu cập nhật</button>
+      </div>
+    </section>
+  </main>
+  <footer class="portal-footer">IAProc - Cổng thông tin Nhà cung cấp</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -80,15 +80,15 @@ function createInitialState() {
       }
     ],
     orders: [
-      { code: "PO-2026-021", supplierId: "SUP-001", status: "ISSUED", issuedAt: "2026-12-10", currency: "VND", totalAmount: 84000000, deliveryAddress: "Tầng 4, Tòa nhà IAProc", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Bộ định tuyến · 4 Cái" },
-      { code: "PO-2026-016", supplierId: "SUP-001", status: "ISSUED", issuedAt: "2026-10-12", currency: "VND", totalAmount: 42000000, deliveryAddress: "Phòng máy chủ", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Thiết bị mạng · 1 lô" },
-      { code: "PO-2026-017", supplierId: "SUP-001", status: "ISSUED", issuedAt: "2026-11-08", currency: "VND", totalAmount: 36000000, deliveryAddress: "Kho Hành chính", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Vật tư văn phòng · 1 lô" },
-      { code: "PO-2026-030", supplierId: "SUP-001", status: "PENDING_APPROVAL", issuedAt: "", currency: "VND", totalAmount: 12000000, deliveryAddress: "Tầng 4, Tòa nhà IAProc", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Phụ kiện máy tính · 1 lô" }
+      { code: "PO-2026-021", supplierId: "SUP-001", status: "ISSUED", issuedAt: "2026-12-10", currency: "VND", totalAmount: 84000000, deliveryAddress: "Tầng 4, Tòa nhà IAProc", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Bộ định tuyến, 4 Cái" },
+      { code: "PO-2026-016", supplierId: "SUP-001", status: "ISSUED", issuedAt: "2026-10-12", currency: "VND", totalAmount: 42000000, deliveryAddress: "Phòng máy chủ", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Thiết bị mạng, 1 lô" },
+      { code: "PO-2026-017", supplierId: "SUP-001", status: "ISSUED", issuedAt: "2026-11-08", currency: "VND", totalAmount: 36000000, deliveryAddress: "Kho Hành chính", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Vật tư văn phòng, 1 lô" },
+      { code: "PO-2026-030", supplierId: "SUP-001", status: "PENDING_APPROVAL", issuedAt: "", currency: "VND", totalAmount: 12000000, deliveryAddress: "Tầng 4, Tòa nhà IAProc", paymentTerms: "Thanh toán trong 30 ngày", itemSummary: "Phụ kiện máy tính, 1 lô" }
     ],
     invoices: [
-      { invoiceNumber: "INV-SV-104", fileName: "INV-SV-104.pdf", poCode: "PO-2026-021", invoiceDate: "2026-12-12", amount: 45000000, taxAmount: 4090909, status: "Đã tiếp nhận", paymentStatus: "PARTIALLY_PAID", paidAmount: 30000000, advanceOffsetAmount: 5000000, paymentDueDate: "2027-01-12", lastPaidAt: "2026-12-15", submittedAt: "2026-12-12", remarks: "" },
-      { invoiceNumber: "INV-SV-087", fileName: "INV-SV-087.pdf", poCode: "PO-2026-016", invoiceDate: "2026-10-20", amount: 42000000, taxAmount: 3818182, status: "Đã thanh toán", paymentStatus: "PAID", paidAmount: 42000000, advanceOffsetAmount: 0, paymentDueDate: "2026-11-20", lastPaidAt: "2026-11-18", submittedAt: "2026-10-21", remarks: "" },
-      { invoiceNumber: "INV-SV-096", fileName: "INV-SV-096.pdf", poCode: "PO-2026-017", invoiceDate: "2026-11-12", amount: 18000000, taxAmount: 1636364, status: "Đang xử lý", paymentStatus: "PROCESSING", paidAmount: 0, advanceOffsetAmount: 0, paymentDueDate: "2026-12-20", lastPaidAt: "", submittedAt: "2026-11-13", remarks: "" }
+      { invoiceNumber: "INV-SV-104", fileName: "INV-SV-104.pdf", poCode: "PO-2026-021", invoiceDate: "2026-12-12", amount: 45000000, taxAmount: 4090909, currencyCode: "VND", status: "Đã tiếp nhận", paymentStatus: "PARTIALLY_PAID", paidAmount: 30000000, advanceOffsetAmount: 5000000, paymentDueDate: "2027-01-12", lastPaidAt: "2026-12-15", submittedAt: "2026-12-12", remarks: "" },
+      { invoiceNumber: "INV-SV-087", fileName: "INV-SV-087.pdf", poCode: "PO-2026-016", invoiceDate: "2026-10-20", amount: 42000000, taxAmount: 3818182, currencyCode: "VND", status: "Đã thanh toán", paymentStatus: "PAID", paidAmount: 42000000, advanceOffsetAmount: 0, paymentDueDate: "2026-11-20", lastPaidAt: "2026-11-18", submittedAt: "2026-10-21", remarks: "" },
+      { invoiceNumber: "INV-SV-096", fileName: "INV-SV-096.pdf", poCode: "PO-2026-017", invoiceDate: "2026-11-12", amount: 18000000, taxAmount: 1636364, currencyCode: "VND", status: "Đang xử lý", paymentStatus: "PROCESSING", paidAmount: 0, advanceOffsetAmount: 0, paymentDueDate: "2026-12-20", lastPaidAt: "", submittedAt: "2026-11-13", remarks: "" }
     ]
   };
 }
@@ -109,6 +109,14 @@ const responseStatusText = (status) => ({
   DECLINED: "Đã từ chối",
   EXPIRED: "Hết hạn"
 })[status] || status;
+const approvalStatusText = (status) => ({
+  DRAFT: "Bản nháp",
+  PENDING_BPTC_REVIEW: "Chờ Bộ phận Tài chính xét duyệt",
+  PENDING_APPROVAL: "Chờ phê duyệt",
+  REVISION_REQUIRED: "Yêu cầu bổ sung",
+  APPROVED: "Đã phê duyệt",
+  REJECTED: "Từ chối"
+})[status] || status;
 const todayIso = () => {
   const date = new Date();
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -128,6 +136,66 @@ const outstandingInvoiceValue = (invoice) => Math.max(0, Number(invoice.amount) 
 
 function persist() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function renderSupplierProfile() {
+  const target = byId("profileStatusSummary");
+  if (!target) return;
+  target.innerHTML = [
+    ["Mã nhà cung cấp", "NCC-2026-007"],
+    ["Trạng thái hoạt động", "Đang hoạt động"],
+    ["Mã số thuế (OCR MST)", "0317223344"],
+    ["Hạng (Điểm)", "Hạng A (90.5)"]
+  ].map(([label, value]) => `<div><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</div>`).join("");
+
+  const fields = [
+    ["profCode", "NCC-2026-007"],
+    ["profTaxCode", "0317223344"],
+    ["profName", "Công ty TNHH Giải pháp Phần mềm Sao Việt"],
+    ["profCategory", "Thiết bị CNTT"],
+    ["profLegalRep", "Phan Gia Huy"],
+    ["profAddress", "Tầng 9, Tòa nhà Viettel Complex, Quận 10, TP. Hồ Chí Minh"],
+    ["profContactName", "Đinh Quỳnh Nhi"],
+    ["profPhone", "0902556677"],
+    ["profEmail", "hopdong@saovietsoft.vn"],
+    ["profBankAccount", "104598273610"],
+    ["profBankName", "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)"],
+    ["profBankBranch", "Chi nhánh Kỳ Đồng"],
+    ["profBankHolder", "Công ty TNHH Giải pháp Phần mềm Sao Việt"]
+  ];
+  fields.forEach(([id, value]) => {
+    const field = byId(id);
+    if (field) field.value = value;
+  });
+  byId("profDkkdName").textContent = "GPKD_SaoViet_2026.pdf";
+  byId("profDkkdSize").textContent = " (2.2 MB)";
+
+  const editableIds = ["profName", "profCategory", "profLegalRep", "profAddress", "profContactName", "profPhone", "profEmail", "profBankAccount", "profBankName", "profBankBranch", "profBankHolder"];
+  const setEditing = (editing) => {
+    editableIds.forEach((id) => {
+      const field = byId(id);
+      if (field) field.disabled = !editing;
+    });
+    byId("btnStartEditProfile").hidden = editing;
+    byId("profUploadAction").hidden = !editing;
+    byId("profileEditFooter").hidden = !editing;
+  };
+
+  byId("btnStartEditProfile").addEventListener("click", () => setEditing(true));
+  byId("btnCancelEditProfile").addEventListener("click", () => setEditing(false));
+  byId("btnSubmitProfileUpdate").addEventListener("click", () => {
+    setEditing(false);
+    byId("profilePendingUpdateNotice").hidden = false;
+    showToast("Đã gửi yêu cầu cập nhật thông tin tới Bộ phận Tài chính.");
+  });
+  byId("btnUploadNewDkkd").addEventListener("click", () => byId("profDkkdInput").click());
+  byId("profDkkdInput").addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    byId("profDkkdName").textContent = file.name;
+    byId("profDkkdSize").textContent = " (" + (file.size / 1024 / 1024).toFixed(1) + " MB)";
+  });
+  setEditing(false);
 }
 
 function showToast(message) {
@@ -151,8 +219,8 @@ function renderOverview() {
   byId("issuedOrderCount").textContent = issuedOrders.length;
   byId("unpaidTotal").textContent = money(unpaid);
   byId("overviewInvitations").innerHTML = invitations.slice(0, 4).map((rfq) => `<tr><td><strong>${escapeHtml(rfq.rfqCode)}</strong><br>${escapeHtml(rfq.rfqName)}</td><td>Lần ${rfq.issueNo}</td><td>${dateText(rfq.responseDeadline)}</td><td class="plain-state">${escapeHtml(responseStatusText(rfq.invitationStatus))}</td></tr>`).join("") || `<tr><td colspan="4" class="empty-state">Chưa có lời mời chào giá.</td></tr>`;
-  byId("notificationList").innerHTML = state.notifications.slice().reverse().slice(0, 4).map((notification) => `<li><strong>${escapeHtml(notification.title)}</strong><p>${escapeHtml(notification.content)}</p><time>${escapeHtml(notification.sentAt)} · Email: ${escapeHtml(notification.emailStatus || "Đã gửi")}</time></li>`).join("") || `<li class="empty-state">Chưa có thông báo.</li>`;
-  byId("overviewInvoices").innerHTML = state.invoices.slice(0, 4).map((invoice) => `<tr><td>${escapeHtml(invoice.invoiceNumber)}</td><td>${escapeHtml(invoice.poCode)}</td><td class="num">${money(invoice.amount)}</td><td class="plain-state">${escapeHtml(invoice.paymentStatus || "Chưa có dữ liệu thanh toán")}</td><td class="num">${money(outstandingInvoiceValue(invoice))}</td></tr>`).join("") || `<tr><td colspan="5" class="empty-state">Chưa có hóa đơn.</td></tr>`;
+  byId("notificationList").innerHTML = state.notifications.slice().reverse().slice(0, 4).map((notification) => `<li><strong>${escapeHtml(notification.title)}</strong><p>${escapeHtml(notification.content)}</p><time>${escapeHtml(notification.sentAt)}, Email: ${escapeHtml(notification.emailStatus || "Đã gửi")}</time></li>`).join("") || `<li class="empty-state">Chưa có thông báo.</li>`;
+  byId("overviewInvoices").innerHTML = state.invoices.slice(0, 4).map((invoice) => `<tr><td>${escapeHtml(invoice.invoiceNumber)}</td><td>${escapeHtml(invoice.poCode)}</td><td class="num">${money(invoice.amount, invoice.currencyCode)}</td><td class="plain-state">${escapeHtml(invoice.paymentStatus || "Chưa có dữ liệu thanh toán")}</td><td class="num">${money(outstandingInvoiceValue(invoice), invoice.currencyCode)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty-state">Chưa có hóa đơn.</td></tr>`;
 }
 
 function showFieldError(form, name, message) {
@@ -182,7 +250,7 @@ function renderApplicationStatus() {
     target.innerHTML = `<p class="muted">Chưa gửi hồ sơ đăng ký nào trên trình duyệt này.</p>`;
     return;
   }
-  target.innerHTML = state.applications.slice().reverse().map((application) => `<div class="detail-grid"><div class="detail-cell"><strong>Mã hồ sơ</strong>${escapeHtml(application.code)}</div><div class="detail-cell"><strong>Tên doanh nghiệp</strong>${escapeHtml(application.legalName)}</div><div class="detail-cell"><strong>Mã số thuế</strong>${escapeHtml(application.taxCode)}</div><div class="detail-cell"><strong>Loại NCC dự kiến</strong>${escapeHtml(application.supplierType)} · Chờ xác nhận khi xét duyệt</div><div class="detail-cell"><strong>Trạng thái</strong><span class="plain-state">${escapeHtml(application.status)}</span></div><div class="detail-cell"><strong>Thời điểm gửi</strong>${dateText(application.submittedAt)}</div><div class="detail-cell"><strong>Tài liệu đã chọn</strong>${application.documents.map((document) => escapeHtml(document.name) + " · " + escapeHtml(document.type) + (document.issueDate ? " · Cấp " + dateText(document.issueDate) : "") + (document.expiryDate ? " · Hết hạn " + dateText(document.expiryDate) : "")).join("<br>")}</div></div><ol class="timeline">${application.history.map((item) => `<li><strong>${escapeHtml(item.status)}</strong><p>${escapeHtml(item.comments)}</p><time>${dateText(item.changedAt)}</time></li>`).join("")}</ol>`).join("");
+  target.innerHTML = state.applications.slice().reverse().map((application) => `<div class="detail-grid"><div class="detail-cell"><strong>Mã hồ sơ</strong>${escapeHtml(application.code)}</div><div class="detail-cell"><strong>Tên doanh nghiệp</strong>${escapeHtml(application.legalName)}</div><div class="detail-cell"><strong>Mã số thuế</strong>${escapeHtml(application.taxCode)}</div><div class="detail-cell"><strong>Địa chỉ trụ sở chính</strong>${escapeHtml(application.headquartersAddress)}</div><div class="detail-cell"><strong>Loại NCC dự kiến</strong>${escapeHtml(application.supplierType)}, Chờ xác nhận khi xét duyệt</div><div class="detail-cell"><strong>Trạng thái duyệt hồ sơ</strong><span class="plain-state">${escapeHtml(application.approvalStatus)} - ${escapeHtml(approvalStatusText(application.approvalStatus))}</span></div><div class="detail-cell"><strong>Trạng thái hoạt động</strong><span class="plain-state">${escapeHtml(application.operationStatus || "Chưa áp dụng")}</span></div><div class="detail-cell"><strong>Lý do trạng thái</strong>${escapeHtml(application.statusReason || "—")}</div><div class="detail-cell"><strong>Người liên hệ chính</strong>${escapeHtml(application.contact.name)}, ${escapeHtml(application.contact.position)}<br>${escapeHtml(application.contact.phone)}, ${escapeHtml(application.contact.email)}${application.contact.isPrimaryContact ? "<br>Người liên hệ chính" : ""}${application.contact.isLegalRepresentative ? "<br>Người đại diện theo pháp luật" : ""}</div><div class="detail-cell"><strong>Tài khoản ngân hàng mặc định</strong>${escapeHtml(application.bankAccount.accountNumber)}, ${escapeHtml(application.bankAccount.bankName)}${application.bankAccount.branchName ? ", CN " + escapeHtml(application.bankAccount.branchName) : ""}<br>Chủ tài khoản: ${escapeHtml(application.bankAccount.beneficiaryName)}<br>Trạng thái: ${escapeHtml(application.bankAccount.status || "ACTIVE")}</div><div class="detail-cell"><strong>Ngành hàng cung cấp</strong>${application.categories.map(escapeHtml).join(", ")}</div><div class="detail-cell"><strong>Thời điểm gửi</strong>${dateText(application.submittedAt)}</div><div class="detail-cell"><strong>Tài liệu đính kèm</strong>${application.documents.map((document) => escapeHtml(document.name) + ", " + escapeHtml(document.type) + (document.issueDate ? ", Cấp " + dateText(document.issueDate) : "") + (document.expiryDate ? ", Hết hạn " + dateText(document.expiryDate) : "")).join("<br>")}</div></div><ol class="timeline">${application.history.map((item) => `<li><strong>${escapeHtml(item.status)} - ${escapeHtml(approvalStatusText(item.status))}</strong><p>${escapeHtml(item.comments)}</p><time>${dateText(item.changedAt)}</time></li>`).join("")}</ol>`).join("");
 }
 
 function selectedOptions(select) {
@@ -245,16 +313,19 @@ function registerSupplier(event) {
     code: "HS-" + new Date().getFullYear() + "-" + String(state.applications.length + 1).padStart(3, "0"),
     legalName: String(values.get("legalName")).trim(),
     taxCode,
+    headquartersAddress: String(values.get("headquartersAddress")).trim(),
     supplierType: String(values.get("supplierType")),
     categories: selectedOptions(form.elements.namedItem("itemCategories")),
     phone: String(values.get("transactionPhone")).trim(),
     email: String(values.get("transactionEmail")).trim(),
-    contact: { name: String(values.get("contactName")).trim(), position: String(values.get("contactPosition")).trim(), phone: String(values.get("contactPhone")).trim(), email: String(values.get("contactEmail")).trim(), isLegalRepresentative: form.elements.namedItem("legalRepresentative").checked, isPrimaryContact: true },
-    bankAccount: { accountNumber: String(values.get("accountNumber")).trim(), bankName: String(values.get("bankName")).trim(), branchName: String(values.get("branchName") || "").trim(), beneficiaryName: String(values.get("beneficiaryName")).trim(), isDefault: true },
+    contact: { name: String(values.get("contactName")).trim(), position: String(values.get("contactPosition")).trim(), phone: String(values.get("contactPhone")).trim(), email: String(values.get("contactEmail")).trim(), isLegalRepresentative: form.elements.namedItem("legalRepresentative").checked, isPrimaryContact: form.elements.namedItem("primaryContact").checked },
+    bankAccount: { accountNumber: String(values.get("accountNumber")).trim(), bankName: String(values.get("bankName")).trim(), branchName: String(values.get("branchName") || "").trim(), beneficiaryName: String(values.get("beneficiaryName")).trim(), isDefault: true, status: "ACTIVE" },
     documents: files.map((file) => ({ name: file.name, type: String(values.get("documentType")), issueDate: String(values.get("documentIssueDate") || ""), expiryDate: String(values.get("documentExpiryDate") || ""), description: String(values.get("documentDescription") || "").trim() })),
-    status: "Chờ duyệt",
+    approvalStatus: "PENDING_BPTC_REVIEW",
+    operationStatus: "",
+    statusReason: "",
     submittedAt: todayIso(),
-    history: [{ status: "Chờ duyệt", comments: "Hồ sơ đã được chuyển về hệ thống nội bộ để Bộ phận mua sắm xét duyệt.", changedAt: todayIso() }]
+    history: [{ status: "PENDING_BPTC_REVIEW", comments: "Hồ sơ đã được chuyển về hệ thống nội bộ để Bộ phận mua sắm xét duyệt.", changedAt: todayIso() }]
   };
   state.applications.push(application);
   state.knownTaxCodes.push(taxCode);
@@ -289,7 +360,7 @@ function renderInvitationDetails(rfq) {
   details.hidden = false;
   byId("rfqTitle").textContent = rfq.rfqCode + " — " + rfq.rfqName;
   byId("rfqMetadata").innerHTML = [
-    ["Lần phát hành", "Lần " + rfq.issueNo + " · " + (rfq.issueStatus === "SENT" ? "Hiện hành" : "Không còn hiệu lực")],
+    ["Lần phát hành", "Lần " + rfq.issueNo + ", " + (rfq.issueStatus === "SENT" ? "Hiện hành" : "Không còn hiệu lực")],
     ["Hạn nộp báo giá", dateText(rfq.responseDeadline)],
     ["Hiệu lực tối thiểu", rfq.minValidityDays + " ngày kể từ hạn nộp"],
     ["Loại tiền tệ", rfq.currency],
@@ -311,17 +382,18 @@ function renderInvitationDetails(rfq) {
 function renderQuotationLines(rfq) {
   byId("quotationLines").innerHTML = rfq.lines.map((line, index) => `<tr data-line-row="${escapeHtml(line.id)}">
     <td><input type="checkbox" class="quote-line-check" value="${escapeHtml(line.id)}" aria-label="Chào giá mặt hàng ${escapeHtml(line.item)}" /></td>
-    <td><strong>${escapeHtml(line.item)}</strong><br><span class="muted">${escapeHtml(line.specification)} · Yêu cầu ${Number(line.quantity)} ${escapeHtml(line.unit)}</span></td>
+    <td><strong>${escapeHtml(line.item)}</strong><br><span class="muted">${escapeHtml(line.specification)}, Yêu cầu ${Number(line.quantity)} ${escapeHtml(line.unit)}</span></td>
     <td><input class="num-input quote-line-input" data-line="${index}" data-field="quantity" type="number" min="1" step="1" inputmode="numeric" aria-label="Số lượng chào ${escapeHtml(line.item)}" disabled /><div class="field-error" data-line-error="quantity" aria-live="polite"></div></td>
     <td><input class="num-input quote-line-input" data-line="${index}" data-field="unitPrice" type="number" min="1" step="1" inputmode="numeric" aria-label="Đơn giá ${escapeHtml(line.item)}" disabled /><div class="field-error" data-line-error="unitPrice" aria-live="polite"></div></td>
     <td><input class="num-input quote-line-input" data-line="${index}" data-field="vatRate" type="number" min="0" max="100" step="1" inputmode="numeric" value="10" aria-label="Thuế suất VAT ${escapeHtml(line.item)}" disabled /><div class="field-error" data-line-error="vatRate" aria-live="polite"></div></td>
     <td class="num" data-line-total="${index}">0 đ</td>
-    <td><input class="quote-line-input" data-line="${index}" data-field="specification" aria-label="Nhãn hiệu và thông số ${escapeHtml(line.item)}" disabled /><div class="field-error" data-line-error="specification" aria-live="polite"></div></td>
-    <td><input class="quote-line-input" data-line="${index}" data-field="origin" aria-label="Xuất xứ ${escapeHtml(line.item)}" disabled /></td>
+    <td><input class="quote-line-input" data-line="${index}" data-field="brandModel" aria-label="Nhãn hiệu hoặc model ${escapeHtml(line.item)}" disabled /></td>
+    <td><input class="quote-line-input" data-line="${index}" data-field="specification" aria-label="Thông số nhà cung cấp chào ${escapeHtml(line.item)}" disabled /><div class="field-error" data-line-error="specification" aria-live="polite"></div></td>
+    <td><input class="quote-line-input" data-line="${index}" data-field="originCountry" aria-label="Xuất xứ ${escapeHtml(line.item)}" disabled /></td>
     <td><input class="num-input quote-line-input" data-line="${index}" data-field="deliveryDays" type="number" min="1" step="1" inputmode="numeric" aria-label="Thời gian giao hàng ${escapeHtml(line.item)}" disabled /><div class="field-error" data-line-error="deliveryDays" aria-live="polite"></div></td>
     <td><input class="num-input quote-line-input" data-line="${index}" data-field="warrantyMonths" type="number" min="0" step="1" inputmode="numeric" aria-label="Thời hạn bảo hành ${escapeHtml(line.item)}" value="12" disabled /></td>
   </tr>`).join("");
-  byId("quotationRfqCode").textContent = rfq.rfqCode + " · Lần " + rfq.issueNo;
+  byId("quotationRfqCode").textContent = rfq.rfqCode + ", Lần " + rfq.issueNo;
   byId("quotationCurrency").value = rfq.currency;
   byId("paymentTerms").value = rfq.paymentTerms;
   byId("deliveryTerms").value = rfq.deliveryTerms;
@@ -364,7 +436,7 @@ function renderQuotationHistory() {
   const target = byId("quotationHistory");
   if (!target) return;
   const rows = state.rfqs.flatMap((rfq) => (rfq.quotations || []).map((quote) => ({ rfq, quote })));
-  target.innerHTML = rows.length ? rows.map(({ rfq, quote }) => `<tr><td>${escapeHtml(quote.quoteNumber)}</td><td>${escapeHtml(rfq.rfqCode)} · Lần ${rfq.issueNo}</td><td>${quote.versionNo}${quote.isLatest ? " · Bản mới nhất" : " · Đã thay thế"}</td><td>${dateText(quote.submittedAt)}</td><td>${dateText(quote.validUntil)}</td><td class="num">${money(quote.total, rfq.currency)}</td><td class="plain-state">${escapeHtml(quote.status === "SUBMITTED" ? "Đã nộp" : quote.status)}</td></tr>`).join("") : `<tr><td colspan="7" class="empty-state">Chưa có báo giá nào được nộp.</td></tr>`;
+  target.innerHTML = rows.length ? rows.map(({ rfq, quote }) => `<tr><td>${escapeHtml(quote.quoteNumber)}</td><td>${escapeHtml(rfq.rfqCode)}, Lần ${rfq.issueNo}</td><td>${quote.versionNo}${quote.isLatest ? ", Bản mới nhất" : ", Đã thay thế"}</td><td>${dateText(quote.submittedAt)}</td><td>${dateText(quote.validUntil)}</td><td class="num">${money(quote.total, rfq.currency)}</td><td class="plain-state">${escapeHtml(quote.status === "SUBMITTED" ? "Đã nộp" : quote.status)}</td></tr>`).join("") : `<tr><td colspan="7" class="empty-state">Chưa có báo giá nào được nộp.</td></tr>`;
 }
 
 function showQuoteError(name, message) {
@@ -456,7 +528,8 @@ function submitQuotation(event) {
       unitPrice: Number(values.unitPrice),
       vatRate: Number(values.vatRate),
       specification: String(values.specification).trim(),
-      origin: String(values.origin || "").trim(),
+      brandModel: String(values.brandModel || "").trim(),
+      originCountry: String(values.originCountry || "").trim(),
       deliveryDays: Number(values.deliveryDays),
       warrantyMonths: Number(values.warrantyMonths || 0)
     };
@@ -486,7 +559,7 @@ function submitQuotation(event) {
   rfq.quotations.push(quotation);
   rfq.invitationStatus = "SUBMITTED";
   rfq.respondedAt = todayIso();
-  state.notifications.push({ title: "Đã nộp báo giá", content: quotation.quoteNumber + " · " + rfq.rfqCode + " · Lần " + rfq.issueNo + " · Phiên bản " + quotation.versionNo + ".", sentAt: new Date().toLocaleString("vi-VN"), emailStatus: "Đã gửi" });
+  state.notifications.push({ title: "Đã nộp báo giá", content: quotation.quoteNumber + ", " + rfq.rfqCode + ", Lần " + rfq.issueNo + ", Phiên bản " + quotation.versionNo + ".", sentAt: new Date().toLocaleString("vi-VN"), emailStatus: "Đã gửi" });
   persist();
   renderInvitations();
   form.reset();
@@ -517,7 +590,7 @@ function renderOrderOptions() {
   const eligible = eligibleOrders();
   const previous = select.value;
   const available = eligible.filter((order) => outstandingOrderValue(order) > 0);
-  select.innerHTML = available.length ? available.map((order) => `<option value="${escapeHtml(order.code)}">${escapeHtml(order.code)} · Còn lập hóa đơn ${money(outstandingOrderValue(order))}</option>`).join("") : `<option value="">Không có đơn đặt hàng đủ điều kiện</option>`;
+  select.innerHTML = available.length ? available.map((order) => `<option value="${escapeHtml(order.code)}">${escapeHtml(order.code)}, Còn lập hóa đơn ${money(outstandingOrderValue(order), order.currency)}</option>`).join("") : `<option value="">Không có đơn đặt hàng đủ điều kiện</option>`;
   select.disabled = !available.length;
   if (available.some((order) => order.code === previous)) select.value = previous;
   renderSelectedOrderSummary();
@@ -531,10 +604,12 @@ function renderSelectedOrderSummary() {
   if (!order) {
     summary.textContent = "Hiện không có PO đã phát hành còn giá trị để lập hóa đơn.";
     byId("orderEligibility").textContent = "Chỉ PO đã phát hành thuộc nhà cung cấp này được phép chọn.";
+    byId("invoiceCurrency").value = "";
     return;
   }
-  summary.innerHTML = `<strong>${escapeHtml(order.code)}</strong> · Tổng giá trị PO: ${money(order.totalAmount)} · Đã lập hóa đơn: ${money(invoicedValue(order.code))} · Còn được lập hóa đơn: <strong>${money(outstandingOrderValue(order))}</strong>`;
-  byId("orderEligibility").textContent = "Đã phát hành " + dateText(order.issuedAt) + " · " + order.itemSummary + " · " + order.deliveryAddress;
+  summary.innerHTML = `<strong>${escapeHtml(order.code)}</strong>, Tổng giá trị PO: ${money(order.totalAmount, order.currency)}, Đã lập hóa đơn: ${money(invoicedValue(order.code), order.currency)}, Còn được lập hóa đơn: <strong>${money(outstandingOrderValue(order), order.currency)}</strong>`;
+  byId("orderEligibility").textContent = "Đã phát hành " + dateText(order.issuedAt) + ", " + order.itemSummary + ", " + order.deliveryAddress;
+  byId("invoiceCurrency").value = order.currency;
 }
 
 function renderInvoices() {
@@ -543,9 +618,9 @@ function renderInvoices() {
   renderOrderOptions();
   table.innerHTML = state.invoices.length ? state.invoices.map((invoice) => {
     const paymentStatus = invoice.paymentStatus || "Chưa có dữ liệu thanh toán";
-    return `<tr><td><strong>${escapeHtml(invoice.invoiceNumber)}</strong><br><span class="muted">${escapeHtml(invoice.fileName || "Chưa có tên tệp")}</span></td><td>${dateText(invoice.invoiceDate)}</td><td>${escapeHtml(invoice.poCode)}</td><td class="num">${money(invoice.amount)}</td><td class="plain-state">${escapeHtml(invoice.status)}</td><td class="plain-state">${escapeHtml(paymentStatus)}</td><td class="num">${money(invoice.paidAmount || 0)}</td><td class="num">${money(invoice.advanceOffsetAmount || 0)}</td><td class="num">${money(outstandingInvoiceValue(invoice))}</td><td>${dateText(invoice.paymentDueDate)}</td></tr>`;
+    return `<tr><td><strong>${escapeHtml(invoice.invoiceNumber)}</strong><br><span class="muted">${escapeHtml(invoice.fileName || "Chưa có tên tệp")}</span></td><td>${dateText(invoice.invoiceDate)}</td><td>${escapeHtml(invoice.poCode)}</td><td class="num">${money(invoice.amount, invoice.currencyCode)}</td><td class="plain-state">${escapeHtml(invoice.status)}</td><td class="plain-state">${escapeHtml(paymentStatus)}</td><td class="num">${money(invoice.paidAmount || 0, invoice.currencyCode)}</td><td class="num">${money(invoice.advanceOffsetAmount || 0, invoice.currencyCode)}</td><td class="num">${money(outstandingInvoiceValue(invoice), invoice.currencyCode)}</td><td>${dateText(invoice.paymentDueDate)}</td></tr>`;
   }).join("") : `<tr><td colspan="10" class="empty-state">Chưa có hóa đơn được nộp.</td></tr>`;
-  byId("orderTable").innerHTML = state.orders.filter((order) => order.supplierId === supplier.id).map((order) => `<tr><td>${escapeHtml(order.code)}</td><td>${dateText(order.issuedAt)}</td><td class="num">${money(order.totalAmount)}</td><td class="num">${money(invoicedValue(order.code))}</td><td class="num">${money(outstandingOrderValue(order))}</td><td class="plain-state">${escapeHtml(order.status === "ISSUED" ? "Đã phát hành" : order.status === "PENDING_APPROVAL" ? "Chờ phê duyệt" : order.status)}</td></tr>`).join("");
+  byId("orderTable").innerHTML = state.orders.filter((order) => order.supplierId === supplier.id).map((order) => `<tr><td>${escapeHtml(order.code)}</td><td>${dateText(order.issuedAt)}</td><td class="num">${money(order.totalAmount, order.currency)}</td><td class="num">${money(invoicedValue(order.code), order.currency)}</td><td class="num">${money(outstandingOrderValue(order), order.currency)}</td><td class="plain-state">${escapeHtml(order.status === "ISSUED" ? "Đã phát hành" : order.status === "PENDING_APPROVAL" ? "Chờ phê duyệt" : order.status)}</td></tr>`).join("");
 }
 
 function validateInvoice(form) {
@@ -603,6 +678,7 @@ function submitInvoice(event) {
     invoiceDate: String(values.get("invoiceDate")),
     amount: Number(values.get("invoiceAmount")),
     taxAmount: Number(values.get("taxAmount") || 0),
+    currencyCode: String(values.get("currencyCode") || "VND"),
     fileName: form.elements.namedItem("invoiceFile").files[0].name,
     status: "Đã nộp",
     paymentStatus: "",
@@ -626,7 +702,7 @@ function submitInvoice(event) {
 function initializePage() {
   const page = document.body.dataset.page;
   const isAuthenticated = sessionStorage.getItem(AUTH_KEY) === supplier.id;
-  const protectedPages = ["overview", "quotations", "invoices"];
+  const protectedPages = ["overview", "quotations", "invoices", "supplier-profile"];
   if (protectedPages.includes(page) && !isAuthenticated) {
     window.location.replace("index.html");
     return;
@@ -647,13 +723,17 @@ function initializePage() {
     byId("invoiceDate").value = todayIso();
     renderInvoices();
   }
+  if (page === "supplier-profile") renderSupplierProfile();
 }
 
 function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
   clearFormErrors(form);
-  byId("loginError").textContent = "";
+  const loginError = byId("loginError");
+  loginError.textContent = "";
+  loginError.hidden = true;
+  loginError.classList.remove("is-italic");
   const username = String(form.elements.namedItem("username").value || "").trim().toLocaleLowerCase("vi");
   const password = String(form.elements.namedItem("password").value || "");
   let valid = true;
@@ -668,7 +748,9 @@ function handleLogin(event) {
     return;
   }
   if (username === "phuongnam" && password === "123456") {
-    byId("loginError").textContent = "Hồ sơ đang chờ duyệt; nhà cung cấp chưa được cấp tài khoản đăng nhập.";
+    loginError.classList.add("is-italic");
+    loginError.textContent = "Tài khoản chưa được kích hoạt. Vui lòng chờ Bộ phận Tài chính và Cấp phê duyệt xử lý hồ sơ.";
+    loginError.hidden = false;
     return;
   }
   if (username !== "saoviet" || password !== "123456") {

@@ -3,34 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IAProc — Đăng nhập Nhà cung cấp</title>
+  <title>IAProc - Đăng nhập Nhà cung cấp</title>
   <link rel="stylesheet" href="portal.css" />
   <script src="portal.js" defer></script>
 </head>
 <body data-page="login">
   <header class="portal-header">
-    <div class="portal-brand">Cổng Nhà cung cấp</div>
-    <div class="portal-account"><a href="index.html">Trang chủ</a><a href="dang-ky.html">Đăng ký hồ sơ nhà cung cấp</a></div>
+    <div class="portal-brand">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</div>
   </header>
   <main class="portal-main auth-main">
-    <section class="panel auth-panel">
-      <div class="panel-heading"><h1>Đăng nhập nhà cung cấp</h1></div>
-      <form class="panel-body" id="loginForm" novalidate>
-        <p class="muted">Chỉ tài khoản được cấp sau khi hồ sơ nhà cung cấp đã được phê duyệt mới có thể đăng nhập.</p>
-        <div class="field"><label for="username">Tên đăng nhập *</label><input id="username" name="username" autocomplete="username" required /><div class="field-error" data-error-for="username" aria-live="polite"></div></div>
-        <div class="field" style="margin-top:14px"><label for="password">Mật khẩu *</label><input id="password" name="password" type="password" autocomplete="current-password" required /><div class="field-error" data-error-for="password" aria-live="polite"></div></div>
-        <div id="loginError" class="field-error" role="alert" aria-live="assertive"></div>
-        <div class="form-actions"><button class="button button-primary" type="submit">Đăng nhập</button></div>
+    <section class="modal-box login-card" aria-labelledby="loginTitle">
+      <div class="modal-header">
+        <h1 id="loginTitle" class="modal-title">Đăng nhập Cổng thông tin Nhà cung cấp</h1>
+      </div>
+      <form id="loginForm" class="modal-body" novalidate>
+        <div id="loginError" class="error-box" role="alert" hidden></div>
+        <div class="form-field">
+          <label for="username">Tên đăng nhập (Username) <span class="req">*</span></label>
+          <input type="text" id="username" name="username" class="form-input" autocomplete="username" required />
+        </div>
+        <div class="form-field">
+          <label for="password">Mật khẩu (Password) <span class="req">*</span></label>
+          <input type="password" id="password" name="password" class="form-input" autocomplete="current-password" required />
+        </div>
+        <div class="demo-accounts-note">
+          <strong>Tài khoản demo kiểm thử:</strong><br />
+          Đã duyệt (Đang hoạt động): <strong>saoviet</strong> / <strong>123456</strong><br />
+          Chờ duyệt (Chưa kích hoạt): <strong>phuongnam</strong> / <strong>123456</strong>
+        </div>
+        <div class="modal-footer">
+          <a class="btn" href="index.html">Quay lại trang chủ</a>
+          <a class="btn" href="dang-ky.html">Đăng ký hồ sơ</a>
+          <button type="submit" class="btn btn-primary">Đăng nhập</button>
+        </div>
       </form>
     </section>
-    <section class="notice auth-note">
-      <strong>Thông tin đăng nhập dùng thử</strong>
-      <p>Tài khoản đã duyệt: <code>saoviet</code> · mật khẩu <code>123456</code>.</p>
-      <p>Tài khoản <code>phuongnam</code> mô phỏng hồ sơ đang chờ duyệt và chưa được phép đăng nhập.</p>
-      <p>Đây là giao diện minh họa; không sử dụng thông tin này cho hệ thống thật.</p>
-    </section>
   </main>
-  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
+  <footer class="portal-footer">IAProc - Cổng thông tin Nhà cung cấp</footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

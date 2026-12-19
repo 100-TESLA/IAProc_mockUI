@@ -1,72 +1,741 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IAProc — Đăng ký hồ sơ Nhà cung cấp</title>
-  <link rel="stylesheet" href="portal.css" />
-  <script src="portal.js" defer></script>
+  <title>IAProc — Cổng thông tin Nhà cung cấp (External Supplier Portal)</title>
+  <style>
+    :root {
+      --color-primary: #004AC6;
+      --color-primary-hover: #003899;
+      --color-bg-surface: #FFFFFF;
+      --color-bg-subtle: #F9FAFB;
+      --color-ink: #111827;
+      --color-ink-muted: #374151;
+      --color-border: #D1D5DB;
+      --color-error: #DC2626;
+      --header-height: 60px;
+      --radius: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--color-ink);
+      background: var(--color-bg-subtle);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-ink);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* HEADER PORTAL ĐỘC LẬP (60PX, NỀN TRẮNG, VIỀN DƯỚI #111827) */
+    .portal-header {
+      height: var(--header-height);
+      background: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-ink);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .portal-brand {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.01em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .logged-company {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    /* VÙNG NỘI DUNG CĂN GIỮA */
+    .portal-main {
+      padding: 28px 16px 48px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .portal-card {
+      width: 100%;
+      max-width: 860px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .portal-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+    }
+
+    /* TIÊU ĐỀ & THÔNG BÁO */
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .view-title {
+      margin: 4px 0 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .notice-box {
+      padding: 12px 14px;
+      border: 1px solid var(--color-border);
+      border-left: 3px solid var(--color-primary);
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      font-size: 13px;
+    }
+
+    .error-box {
+      padding: 10px 14px;
+      border: 1px solid var(--color-error);
+      background: var(--color-bg-subtle);
+      color: var(--color-error);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .error-box.is-italic {
+      font-style: italic;
+    }
+
+    .req {
+      color: var(--color-error);
+      font-weight: 700;
+    }
+
+    .section-title {
+      margin: 6px 0 0 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    /* BIỂU MẪU 2 CỘT */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-input:disabled,
+    .form-select:disabled {
+      background: var(--color-bg-subtle);
+      color: var(--color-ink);
+      cursor: not-allowed;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    /* VÙNG TẢI TỆP ĐKKD */
+    .upload-zone {
+      border: 1px dashed var(--color-ink);
+      background: var(--color-bg-subtle);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .upload-zone.is-dragover {
+      border-style: solid;
+      border-color: var(--color-primary);
+      background: var(--color-bg-surface);
+    }
+
+    .file-info-bar {
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    /* NÚT BẤM */
+    .btn {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-surface);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-ink);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg-surface);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-full {
+      width: 100%;
+      height: 42px;
+      font-size: 14px;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    /* TÓM TẮT TRONG VIEW 2 & VIEW 3 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      padding: 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      font-size: 13px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-strong {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .text-primary-strong {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .text-muted {
+      color: var(--color-ink-muted);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* HỘP THOẠI MODAL BOX */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .demo-accounts-note {
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      line-height: 1.5;
+    }
+
+    /* TOAST */
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 10px 14px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-ink);
+      border-left: 4px solid var(--color-primary);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 380px;
+    }
+
+    @media (max-width: 720px) {
+      .portal-header {
+        padding: 0 14px;
+      }
+
+      .portal-card {
+        padding: 18px;
+      }
+
+      .form-grid-2,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
-<body data-page="registration">
+
+<body>
+  <!-- HEADER PORTAL ĐỘC LẬP -->
   <header class="portal-header">
-    <div class="portal-brand">IAProc — Cổng đăng ký Nhà cung cấp</div>
-    <div class="portal-account"><a href="index.html">Trang chủ</a><a href="dang-nhap.html">Đăng nhập</a></div>
+    <div class="portal-brand">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</div>
+    <div class="header-right">
+      <a class="btn" href="index.html">Quay lại trang chủ</a>
+      <a class="btn btn-primary" href="dang-nhap.html">Đăng nhập</a>
+    </div>
   </header>
+
   <main class="portal-main">
-    <div class="page-heading">
-      <div><h1>Đăng ký hồ sơ nhà cung cấp</h1><p class="muted">Khai báo thông tin doanh nghiệp, đầu mối liên hệ và tải tài liệu pháp lý để Bộ phận mua sắm xét duyệt.</p></div>
-    </div>
-    <div class="notice" id="registrationNotice" role="status">
-      Sau khi gửi, hồ sơ được chuyển về hệ thống nội bộ. Tài khoản đăng nhập chỉ được cấp khi hồ sơ đã được phê duyệt.
-    </div>
-    <section class="panel" id="applicationStatusPanel">
-      <div class="panel-heading"><h2>Theo dõi hồ sơ đã gửi</h2></div>
-      <div class="panel-body" id="applicationStatus"><p class="muted">Chưa gửi hồ sơ đăng ký nào trên trình duyệt này.</p></div>
-    </section>
-    <form class="panel" id="registrationForm" novalidate>
-      <div class="panel-heading"><h2>Thông tin đăng ký</h2></div>
-      <div class="panel-body">
-        <h3 class="form-section">Thông tin doanh nghiệp</h3>
-        <div class="form-grid">
-          <div class="field"><label for="legalName">Tên doanh nghiệp theo pháp lý *</label><input id="legalName" name="legalName" autocomplete="organization" required /><div class="field-error" data-error-for="legalName" aria-live="polite"></div></div>
-          <div class="field"><label for="taxCode">Mã số thuế *</label><input id="taxCode" name="taxCode" inputmode="numeric" maxlength="14" required /><div class="field-error" data-error-for="taxCode" aria-live="polite"></div></div>
-          <div class="field field-full"><label for="headquartersAddress">Địa chỉ trụ sở chính *</label><input id="headquartersAddress" name="headquartersAddress" autocomplete="street-address" required /><div class="field-error" data-error-for="headquartersAddress" aria-live="polite"></div></div>
-          <div class="field"><label for="supplierType">Loại nhà cung cấp dự kiến *</label><select id="supplierType" name="supplierType" required><option value="">Chọn loại nhà cung cấp</option><option>Thiết bị CNTT</option><option>Văn phòng phẩm</option><option>Xây dựng</option><option>Dịch vụ bảo trì</option></select><p class="hint">Bộ phận mua sắm sẽ xác nhận loại NCC khi xét duyệt.</p><div class="field-error" data-error-for="supplierType" aria-live="polite"></div></div>
-          <div class="field"><label for="itemCategories">Ngành hàng cung cấp *</label><select id="itemCategories" name="itemCategories" multiple size="4" required><option>Máy tính và thiết bị CNTT</option><option>Thiết bị mạng</option><option>Văn phòng phẩm</option><option>Dịch vụ bảo trì</option><option>Thiết bị xây dựng</option></select><p class="hint">Giữ Ctrl hoặc Command để chọn nhiều ngành hàng.</p><div class="field-error" data-error-for="itemCategories" aria-live="polite"></div></div>
-          <div class="field"><label for="transactionPhone">Điện thoại giao dịch *</label><input id="transactionPhone" name="transactionPhone" type="tel" autocomplete="tel" required /><div class="field-error" data-error-for="transactionPhone" aria-live="polite"></div></div>
-          <div class="field"><label for="transactionEmail">Email giao dịch *</label><input id="transactionEmail" name="transactionEmail" type="email" autocomplete="email" required /><div class="field-error" data-error-for="transactionEmail" aria-live="polite"></div></div>
-        </div>
-        <h3 class="form-section">Người liên hệ</h3>
-        <div class="form-grid">
-          <div class="field"><label for="contactName">Họ tên người liên hệ chính *</label><input id="contactName" name="contactName" required /><div class="field-error" data-error-for="contactName" aria-live="polite"></div></div>
-          <div class="field"><label for="contactPosition">Chức vụ *</label><input id="contactPosition" name="contactPosition" required /><div class="field-error" data-error-for="contactPosition" aria-live="polite"></div></div>
-          <div class="field"><label for="contactPhone">Điện thoại người liên hệ *</label><input id="contactPhone" name="contactPhone" type="tel" required /><div class="field-error" data-error-for="contactPhone" aria-live="polite"></div></div>
-          <div class="field"><label for="contactEmail">Email người liên hệ *</label><input id="contactEmail" name="contactEmail" type="email" required /><div class="field-error" data-error-for="contactEmail" aria-live="polite"></div></div>
-          <div class="field field-full">
-            <label class="inline-check"><input name="legalRepresentative" type="checkbox" /> Người liên hệ này cũng là người đại diện theo pháp luật</label>
+    <!-- VIEW 1: ĐĂNG KÝ BƯỚC 1 - THÔNG TIN DOANH NGHIỆP (KHÔNG CÓ Ô MÃ SỐ THUẾ) -->
+    <section id="viewStep1" class="portal-card" aria-labelledby="view1Title">
+      <div>
+        <div class="step-label">Bước 1 / 2 — Đăng ký trở thành Nhà cung cấp</div>
+        <h1 id="view1Title" class="view-title">Thông tin doanh nghiệp &amp; Chứng từ pháp lý</h1>
+      </div>
+
+      <div class="notice-box">
+        Nếu bạn đã có tài khoản, vui lòng nhấn nút <strong>Đăng nhập</strong> ở góc trên bên phải. Nếu bạn chưa có tài
+        khoản, hãy nhập đầy đủ thông tin doanh nghiệp dưới đây để đăng ký trở thành Nhà cung cấp.
+      </div>
+
+      <div id="step1ErrorBox" class="error-box" role="alert" hidden></div>
+
+      <form id="step1Form" style="display: flex; flex-direction: column; gap: 16px;" novalidate>
+        <h2 class="section-title">Thông tin chung &amp; Liên hệ giao dịch</h2>
+        <div class="form-grid-2">
+          <div class="form-field is-full">
+            <label for="regName">Tên nhà cung cấp (Tên pháp nhân đầy đủ trên ĐKKD) <span class="req">*</span></label>
+            <input type="text" id="regName" class="form-input"
+              placeholder="VD: Công ty TNHH Thương mại &amp; Dịch vụ ABC" required />
+          </div>
+          <div class="form-field">
+            <label for="regCategory">Loại nhà cung cấp <span class="req">*</span></label>
+            <select id="regCategory" class="form-select" required>
+              <option value="">-- Chọn loại nhà cung cấp --</option>
+              <option value="Thiết bị CNTT">Thiết bị CNTT</option>
+              <option value="Văn phòng phẩm">Văn phòng phẩm</option>
+              <option value="Xây dựng">Xây dựng</option>
+              <option value="Dịch vụ bảo trì">Dịch vụ bảo trì</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="regLegalRep">Người đại diện pháp luật <span class="req">*</span></label>
+            <input type="text" id="regLegalRep" class="form-input" placeholder="Nhập họ và tên người đại diện pháp luật"
+              required />
+          </div>
+          <div class="form-field is-full">
+            <label for="regAddress">Địa chỉ trụ sở chính <span class="req">*</span></label>
+            <input type="text" id="regAddress" class="form-input"
+              placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required />
+          </div>
+          <div class="form-field">
+            <label for="regContactName">Người liên hệ <span class="req">*</span></label>
+            <input type="text" id="regContactName" class="form-input" placeholder="Nhập họ và tên đầu mối liên hệ"
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regPhone">Số điện thoại giao dịch <span class="req">*</span></label>
+            <input type="text" id="regPhone" class="form-input" placeholder="VD: 0908123456" required />
+          </div>
+          <div class="form-field is-full">
+            <label for="regEmail">Email giao dịch <span class="req">*</span></label>
+            <input type="email" id="regEmail" class="form-input" placeholder="VD: kinhdoanh@doanhnghiep.vn" required />
           </div>
         </div>
-        <h3 class="form-section">Tài khoản ngân hàng nhận thanh toán</h3>
-        <div class="form-grid">
-          <div class="field"><label for="accountNumber">Số tài khoản *</label><input id="accountNumber" name="accountNumber" inputmode="numeric" required /><div class="field-error" data-error-for="accountNumber" aria-live="polite"></div></div>
-          <div class="field"><label for="bankName">Tên ngân hàng *</label><input id="bankName" name="bankName" required /><div class="field-error" data-error-for="bankName" aria-live="polite"></div></div>
-          <div class="field"><label for="branchName">Chi nhánh</label><input id="branchName" name="branchName" /></div>
-          <div class="field"><label for="beneficiaryName">Tên chủ tài khoản *</label><input id="beneficiaryName" name="beneficiaryName" required /><div class="field-error" data-error-for="beneficiaryName" aria-live="polite"></div></div>
+
+        <h2 class="section-title">Thông tin tài khoản ngân hàng thanh toán</h2>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="regBankAccount">Số tài khoản <span class="req">*</span></label>
+            <input type="text" id="regBankAccount" class="form-input" placeholder="Nhập số tài khoản doanh nghiệp"
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regBankName">Ngân hàng <span class="req">*</span></label>
+            <input type="text" id="regBankName" class="form-input" placeholder="VD: Vietcombank, BIDV, VietinBank..."
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regBankBranch">Chi nhánh <span class="req">*</span></label>
+            <input type="text" id="regBankBranch" class="form-input" placeholder="Nhập tên chi nhánh mở tài khoản"
+              required />
+          </div>
+          <div class="form-field">
+            <label for="regBankHolder">Người thụ hưởng <span class="req">*</span></label>
+            <input type="text" id="regBankHolder" class="form-input" placeholder="Tên chủ tài khoản doanh nghiệp"
+              required />
+          </div>
         </div>
-        <h3 class="form-section">Tài liệu pháp lý</h3>
-        <div class="form-grid">
-          <div class="field"><label for="documentType">Loại tài liệu *</label><select id="documentType" name="documentType" required><option value="">Chọn loại tài liệu</option><option>Giấy chứng nhận đăng ký doanh nghiệp</option><option>Chứng từ mã số thuế</option><option>Giấy ủy quyền</option><option>Tài liệu pháp lý khác</option></select><div class="field-error" data-error-for="documentType" aria-live="polite"></div></div>
-          <div class="field"><label for="documentIssueDate">Ngày cấp</label><input id="documentIssueDate" name="documentIssueDate" type="date" /></div>
-          <div class="field"><label for="documentExpiryDate">Ngày hết hạn</label><input id="documentExpiryDate" name="documentExpiryDate" type="date" /><div class="field-error" data-error-for="documentExpiryDate" aria-live="polite"></div></div>
-          <div class="field field-full"><label for="legalDocuments">Tệp tài liệu pháp lý *</label><input id="legalDocuments" name="legalDocuments" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required /><p class="hint">Tải lên giấy chứng nhận đăng ký doanh nghiệp và tài liệu liên quan. Mỗi tệp tối đa 10 MB.</p><div class="field-error" data-error-for="legalDocuments" aria-live="polite"></div></div>
-          <div class="field field-full"><label for="documentDescription">Mô tả tài liệu</label><textarea id="documentDescription" name="documentDescription" rows="2"></textarea></div>
+
+        <h2 class="section-title">Giấy chứng nhận đăng ký doanh nghiệp (ĐKKD) <span class="req">*</span></h2>
+        <div id="regDropZone" class="upload-zone">
+          <div>
+            <strong>Kéo thả tệp Giấy chứng nhận ĐKKD vào đây</strong> hoặc chọn tệp từ máy tính.
+            <div class="field-hint">Chấp nhận định dạng PDF, JPG, PNG — dung lượng tối đa 15MB. Bộ phận Tài chính sẽ
+              thực hiện trích xuất OCR MST từ tệp này.</div>
+          </div>
+          <input type="file" id="regDkkdInput" accept=".pdf,.jpg,.jpeg,.png" hidden />
+          <button type="button" id="btnChooseRegDkkd" class="btn btn-sm">Chọn tệp ĐKKD</button>
         </div>
-        <div class="form-actions"><button class="button button-primary" type="submit">Gửi hồ sơ đăng ký</button></div>
-        <p class="file-note">Bản demo chỉ kiểm tra tên và loại tệp trong trình duyệt; không tải tệp lên máy chủ.</p>
+        <div id="regFileInfoBar" class="file-info-bar" hidden>
+          <div>
+            <span>Tệp đã chọn: </span>
+            <strong id="regFileName"></strong>
+            <span id="regFileSize" class="text-muted"></span>
+          </div>
+          <button type="button" id="btnRemoveRegFile" class="btn btn-sm">Gỡ tệp</button>
+        </div>
+
+        <div style="margin-top: 6px;">
+          <button type="button" id="btnGoStep2" class="btn btn-primary btn-full">Đăng ký Nhà cung cấp</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: ĐĂNG KÝ BƯỚC 2 - THIẾT LẬP TÀI KHOẢN PORTAL -->
+    <section id="viewStep2" class="portal-card" aria-labelledby="view2Title" hidden>
+      <div>
+        <button type="button" id="btnBackStep1" class="btn btn-sm">Quay lại chỉnh sửa thông tin doanh nghiệp</button>
       </div>
-    </form>
+
+      <div>
+        <div class="step-label">Bước 2 / 2 — Thiết lập tài khoản Portal</div>
+        <h1 id="view2Title" class="view-title">Tạo tài khoản đăng nhập Cổng thông tin Nhà cung cấp</h1>
+      </div>
+
+      <div id="step2Summary" class="summary-grid"></div>
+      <div id="step2ErrorBox" class="error-box" role="alert" hidden></div>
+
+      <form id="step2Form" style="display: flex; flex-direction: column; gap: 14px;" novalidate>
+        <div class="form-field">
+          <label for="regUsername">Tên đăng nhập (Username) <span class="req">*</span></label>
+          <input type="text" id="regUsername" class="form-input" placeholder="VD: tencongty (viết liền không dấu)"
+            required />
+          <div class="field-hint">Tên đăng nhập không được trùng với tài khoản đã tồn tại trên hệ thống.</div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="regPassword">Mật khẩu (Password) <span class="req">*</span></label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Tối thiểu 6 ký tự" required />
+          </div>
+          <div class="form-field">
+            <label for="regConfirmPassword">Nhập lại mật khẩu <span class="req">*</span></label>
+            <input type="password" id="regConfirmPassword" class="form-input"
+              placeholder="Nhập lại mật khẩu giống ô bên cạnh" required />
+          </div>
+        </div>
+        <div style="margin-top: 6px;">
+          <button type="button" id="btnConfirmRegister" class="btn btn-primary btn-full">Xác nhận đăng ký Nhà cung
+            cấp</button>
+        </div>
+      </form>
+    </section>
+
   </main>
-  <footer class="portal-footer">IAProc v1.0 · Cổng thông tin dành cho nhà cung cấp</footer>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="portal-footer">IAProc - Cổng thông tin Nhà cung cấp (External Supplier Portal)</footer>
+
+  <div id="dialogModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-box">
+      <div class="modal-header"><h2 class="modal-title">Đăng ký Nhà cung cấp thành công</h2></div>
+      <div id="dialogModalBody" class="modal-body">Hồ sơ đăng ký đã được gửi tới Bộ phận Tài chính để kiểm tra, trích xuất OCR mã số thuế và trình phê duyệt. Tài khoản sẽ được kích hoạt sau khi hồ sơ được phê duyệt.</div>
+      <div class="modal-footer"><a class="btn btn-primary" href="dang-nhap.html">Đi tới đăng nhập</a></div>
+    </div>
+  </div>
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite" hidden></div>
+  <script>
+    const appState = { regDraft: null, dkkdFile: null };
+
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      box.textContent = message;
+      box.hidden = false;
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => { box.hidden = true; }, 3200);
+    }
+
+    function formatSize(size) {
+      return (size / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    const fileInput = document.getElementById("regDkkdInput");
+    const dropZone = document.getElementById("regDropZone");
+
+    document.getElementById("btnChooseRegDkkd").addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const errorBox = document.getElementById("step1ErrorBox");
+      if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
+        errorBox.textContent = "Chỉ chấp nhận tệp PDF, JPG hoặc PNG.";
+        errorBox.hidden = false;
+        fileInput.value = "";
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        errorBox.textContent = "Tệp ĐKKD không được vượt quá 15 MB.";
+        errorBox.hidden = false;
+        fileInput.value = "";
+        return;
+      }
+      appState.dkkdFile = file;
+      errorBox.hidden = true;
+      document.getElementById("regFileName").textContent = file.name;
+      document.getElementById("regFileSize").textContent = " (" + formatSize(file.size) + ")";
+      document.getElementById("regFileInfoBar").hidden = false;
+    });
+
+    document.getElementById("btnRemoveRegFile").addEventListener("click", () => {
+      appState.dkkdFile = null;
+      fileInput.value = "";
+      document.getElementById("regFileInfoBar").hidden = true;
+    });
+
+    dropZone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      dropZone.classList.add("is-dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("is-dragover"));
+    dropZone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("is-dragover");
+      if (!event.dataTransfer.files.length) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(event.dataTransfer.files[0]);
+      fileInput.files = transfer.files;
+      fileInput.dispatchEvent(new Event("change"));
+    });
+
+    document.getElementById("btnGoStep2").addEventListener("click", () => {
+      const ids = ["regName", "regCategory", "regLegalRep", "regAddress", "regContactName", "regPhone", "regEmail", "regBankAccount", "regBankName", "regBankBranch", "regBankHolder"];
+      const missing = ids.find((id) => !document.getElementById(id).value.trim());
+      const errorBox = document.getElementById("step1ErrorBox");
+      if (missing) {
+        errorBox.textContent = "Vui lòng nhập đầy đủ tất cả các trường thông tin doanh nghiệp và tài khoản ngân hàng bắt buộc (*).";
+        errorBox.hidden = false;
+        document.getElementById(missing).focus();
+        return;
+      }
+      if (!document.getElementById("regEmail").validity.valid) {
+        errorBox.textContent = "Email giao dịch không đúng định dạng.";
+        errorBox.hidden = false;
+        document.getElementById("regEmail").focus();
+        return;
+      }
+      if (!appState.dkkdFile) {
+        errorBox.textContent = "Vui lòng đính kèm tệp Giấy chứng nhận đăng ký doanh nghiệp.";
+        errorBox.hidden = false;
+        return;
+      }
+      errorBox.hidden = true;
+      const d = appState.regDraft = {
+        name: document.getElementById("regName").value.trim(),
+        categoryName: document.getElementById("regCategory").value,
+        legalRep: document.getElementById("regLegalRep").value.trim(),
+        address: document.getElementById("regAddress").value.trim(),
+        contactName: document.getElementById("regContactName").value.trim(),
+        phone: document.getElementById("regPhone").value.trim(),
+        email: document.getElementById("regEmail").value.trim(),
+        bankAccount: document.getElementById("regBankAccount").value.trim(),
+        bankName: document.getElementById("regBankName").value.trim(),
+        bankBranch: document.getElementById("regBankBranch").value.trim(),
+        bankHolder: document.getElementById("regBankHolder").value.trim()
+      };
+      document.getElementById("step2Summary").innerHTML =
+        "<div><strong>Tên doanh nghiệp:</strong> " + d.name + "</div>" +
+        "<div><strong>Loại nhà cung cấp:</strong> " + d.categoryName + "</div>" +
+        "<div><strong>Email giao dịch:</strong> " + d.email + "</div>" +
+        "<div><strong>Tệp ĐKKD đính kèm:</strong> " + appState.dkkdFile.name + " (" + formatSize(appState.dkkdFile.size) + ")</div>";
+      document.getElementById("viewStep1").hidden = true;
+      document.getElementById("viewStep2").hidden = false;
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+
+    document.getElementById("btnBackStep1").addEventListener("click", () => {
+      document.getElementById("viewStep2").hidden = true;
+      document.getElementById("viewStep1").hidden = false;
+    });
+
+    document.getElementById("btnConfirmRegister").addEventListener("click", () => {
+      const errorBox = document.getElementById("step2ErrorBox");
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regConfirmPassword").value;
+      let message = "";
+      if (!username) message = "Vui lòng nhập tên đăng nhập.";
+      else if (!/^[a-zA-Z0-9._-]+$/.test(username)) message = "Tên đăng nhập chỉ được chứa chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.";
+      else if (password.length < 6) message = "Mật khẩu phải có tối thiểu 6 ký tự.";
+      else if (password !== confirm) message = "Mật khẩu nhập lại không khớp.";
+      if (message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+        return;
+      }
+      errorBox.hidden = true;
+      document.getElementById("dialogModalBackdrop").hidden = false;
+    });
+
+    document.getElementById("dialogModalBackdrop").addEventListener("click", (event) => {
+      if (event.target.id === "dialogModalBackdrop") document.getElementById("dialogModalBackdrop").hidden = true;
+    });
+  </script>
 </body>
+
 </html>

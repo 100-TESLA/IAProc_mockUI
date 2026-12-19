@@ -2,15 +2,14 @@
 const STORAGE_KEY = "qtms-demo-state-v3";
 const roles = ["Bộ phận Tài chính", "Bộ phận Mua sắm", "Cấp phê duyệt", "Bộ phận yêu cầu"];
 const pageMeta = {
-  overview: { title: "Tổng quan quá trình mua sắm", description: "Theo dõi yêu cầu, chào giá, lựa chọn nhà cung cấp, hợp đồng, đơn hàng và nghiệm thu." },
+  overview: { title: "Tổng quan quá trình mua sắm", description: "Theo dõi yêu cầu, chào giá, lựa chọn nhà cung cấp, hợp đồng và đơn hàng." },
   requests: { title: "Phiếu yêu cầu mua sắm", description: "Lập PYC từ kế hoạch đã duyệt, theo dõi phê duyệt và tiếp nhận để phân luồng." },
   rfq: { title: "Gom nhu cầu và tổ chức chào giá", description: "Tách dòng có hợp đồng khung; gom các dòng phù hợp cùng tiền tệ thành yêu cầu báo giá." },
   quotations: { title: "Tiếp nhận và đánh giá báo giá", description: "Kiểm tra kỳ phát hành, thời hạn, nội dung, số lượng, đơn vị tính và yêu cầu kỹ thuật trước khi tổng hợp." },
   proposals: { title: "Đề xuất và phê duyệt nhà cung cấp", description: "Xem kết quả IA, chọn báo giá theo từng mặt hàng, ghi căn cứ và trình Cấp phê duyệt." },
   contracts: { title: "Quản lý hợp đồng", description: "Tạo hồ sơ từ đề xuất đã duyệt; ghi nhận kết quả đàm phán bên ngoài hệ thống và hợp đồng đã ký." },
   orders: { title: "Lập đơn đặt hàng và kiểm tra ngân sách", description: "Tạo PO theo hợp đồng hoặc đề xuất đã duyệt; đơn giá và thuế suất lấy từ nguồn được chọn." },
-  "po-approval": { title: "Phê duyệt và phát hành đơn đặt hàng", description: "Cấp phê duyệt xem PO, căn cứ ngân sách và nguồn giá; Bộ phận mua sắm phát hành sau khi duyệt." },
-  receipts: { title: "Nhận hàng và nghiệm thu", description: "Ghi nhận từng đợt giao của PO đã phát hành, số lượng thực nhận và kết quả kiểm tra." }
+  "po-approval": { title: "Phê duyệt và phát hành đơn đặt hàng", description: "Cấp phê duyệt xem PO, căn cứ ngân sách và nguồn giá; Bộ phận mua sắm phát hành sau khi duyệt." }
 };
 
 function createInitialState() {
@@ -68,9 +67,6 @@ function createInitialState() {
       { code: "PO-2026-021", supplier: "Công ty Sao Việt", contractCode: "HD-2026-031", source: "Hợp đồng khung", status: "Đã phát hành", lines: [{ item: "Bộ định tuyến", quantity: 4, unit: "Cái", unitPrice: 19090909, vat: 10, budgetCode: "PB-2026-CNTT", costCenter: "Phòng Công nghệ", location: "Phòng máy chủ", deliveryDate: "2026-12-28", sourceRef: "PYC-2026-013 / Dòng 2" }], checks: [], history: [] },
       { code: "PO-2026-020", supplier: "Công ty Sao Việt", contractCode: "", source: "Báo giá BG-2026-041", status: "Vượt ngân sách", lines: [{ item: "Máy tính xách tay", quantity: 8, unit: "Cái", unitPrice: 13200000, vat: 10, budgetCode: "PB-2026-CNTT", costCenter: "Phòng Công nghệ", location: "Tầng 4", deliveryDate: "2026-12-28", sourceRef: "RFQ-2026-010 / Dòng RFQ-L01" }], checks: [], history: [] },
       { code: "PO-2026-019", supplier: "Thiết bị Minh Long", contractCode: "", source: "Báo giá BG-2026-042", status: "Chờ phê duyệt", lines: [{ item: "Bộ chuyển mạch mạng", quantity: 2, unit: "Cái", unitPrice: 10100000, vat: 10, budgetCode: "PB-2026-HT", costCenter: "Phòng Hạ tầng", location: "Phòng máy chủ", deliveryDate: "2026-12-30", sourceRef: "RFQ-2026-010 / Dòng RFQ-L02" }], checks: [{ at: "16/12/2026 12:00", result: "Đạt điều kiện", details: ["PB-2026-HT: còn hạn mức sau PO."] }], history: [] }
-    ],
-    receipts: [
-      { code: "GRN-2026-011", orderCode: "PO-2026-021", date: "2026-12-15", received: 4, accepted: 4, rejected: 0, note: "Đạt yêu cầu.", status: "Đã nghiệm thu" }
     ]
   };
 }
@@ -97,10 +93,6 @@ const lineById = (rfq, id) => rfq && rfq.lines.find((line) => line.id === id);
 
 function persist() {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function remainingReceiptQuantity(order) {
-  return Number(order.lines[0].quantity) - state.receipts.filter((receipt) => receipt.orderCode === order.code).reduce((sum, receipt) => sum + Number(receipt.received), 0);
 }
 
 function showToast(message) {
@@ -171,7 +163,7 @@ function renderRequests() {
   table.innerHTML = rows.length ? rows.map((request) => {
     const total = request.items.reduce((sum, item) => sum + amountForLine(item), 0);
     const editable = ["Bản nháp", "Trả về chỉnh sửa"].includes(request.status);
-    return `<tr><td><b>${escapeHtml(request.code)}</b></td><td>${escapeHtml(request.plan)}<br><span class="muted">${escapeHtml(request.period)} · ${escapeHtml(request.currency)}</span></td><td>${escapeHtml(request.department)}<br><span class="muted">${escapeHtml(request.owner)}</span></td><td>${request.items.map((item) => escapeHtml(item.item) + " · " + Number(item.quantity) + " " + escapeHtml(item.unit)).join("<br>")}</td><td class="num">${money(total, request.currency)}</td><td class="plain-state">${escapeHtml(request.status)}</td><td class="table-actions"><button type="button" data-action="view-request" data-id="${escapeHtml(request.code)}">Chi tiết</button>${editable ? `<button type="button" data-action="edit-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận yêu cầu">Sửa</button>` : ""}${request.status === "Bản nháp" ? `<button type="button" data-action="delete-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận yêu cầu">Xóa</button>` : ""}${editable ? `<button type="button" data-action="submit-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận yêu cầu">Gửi duyệt</button>` : ""}${request.status === "Chờ phê duyệt" ? `<button type="button" data-action="approve-request" data-id="${escapeHtml(request.code)}" data-requires-role="Cấp phê duyệt">Phê duyệt</button><button type="button" data-action="return-request" data-id="${escapeHtml(request.code)}" data-requires-role="Cấp phê duyệt">Trả về</button><button type="button" data-action="reject-request" data-id="${escapeHtml(request.code)}" data-requires-role="Cấp phê duyệt">Từ chối</button>` : ""}${request.status === "Đã duyệt" ? `<button type="button" data-action="receive-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận Mua sắm">Tiếp nhận</button>` : ""}</td></tr>`;
+    return `<tr><td><b>${escapeHtml(request.code)}</b></td><td>${escapeHtml(request.plan)}<br><span class="muted">${escapeHtml(request.period)} - ${escapeHtml(request.currency)}</span></td><td>${escapeHtml(request.department)}<br><span class="muted">${escapeHtml(request.owner)}</span></td><td>${request.items.map((item) => escapeHtml(item.item) + " - " + Number(item.quantity) + " " + escapeHtml(item.unit)).join("<br>")}</td><td class="num">${money(total, request.currency)}</td><td class="plain-state">${escapeHtml(request.status)}</td><td class="table-actions"><button type="button" data-action="view-request" data-id="${escapeHtml(request.code)}">Chi tiết</button>${editable ? `<button type="button" data-action="edit-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận yêu cầu">Sửa</button>` : ""}${request.status === "Bản nháp" ? `<button type="button" data-action="delete-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận yêu cầu">Xóa</button>` : ""}${editable ? `<button type="button" data-action="submit-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận yêu cầu">Gửi duyệt</button>` : ""}${request.status === "Chờ phê duyệt" ? `<button type="button" data-action="approve-request" data-id="${escapeHtml(request.code)}" data-requires-role="Cấp phê duyệt">Phê duyệt</button><button type="button" data-action="return-request" data-id="${escapeHtml(request.code)}" data-requires-role="Cấp phê duyệt">Trả về</button><button type="button" data-action="reject-request" data-id="${escapeHtml(request.code)}" data-requires-role="Cấp phê duyệt">Từ chối</button>` : ""}${request.status === "Đã duyệt" ? `<button type="button" data-action="receive-request" data-id="${escapeHtml(request.code)}" data-requires-role="Bộ phận Mua sắm">Tiếp nhận</button>` : ""}</td></tr>`;
   }).join("") : `<tr><td class="empty-state" colspan="7">Không tìm thấy dữ liệu phù hợp.</td></tr>`;
   renderRouting();
 }
@@ -180,14 +172,14 @@ function renderRouting() {
   const target = byId("routingTable");
   if (!target) return;
   const rows = state.requisitions.filter((request) => request.status === "Đã tiếp nhận");
-  target.innerHTML = rows.flatMap((request) => request.items.map((item) => `<tr><td>${escapeHtml(request.code)}</td><td>${escapeHtml(item.item)} · ${Number(item.quantity)} ${escapeHtml(item.unit)}</td><td>${item.framework ? escapeHtml(item.contractCode || "Còn hiệu lực") : "Không có hợp đồng khung phù hợp"}</td><td class="plain-state">${item.framework ? "Lập PO theo hợp đồng" : "Gom vào RFQ"}</td><td>${escapeHtml(request.status)}</td></tr>`)).join("") || `<tr><td class="empty-state" colspan="5">Chưa có phiếu được tiếp nhận.</td></tr>`;
+  target.innerHTML = rows.flatMap((request) => request.items.map((item) => `<tr><td>${escapeHtml(request.code)}</td><td>${escapeHtml(item.item)} - ${Number(item.quantity)} ${escapeHtml(item.unit)}</td><td>${item.framework ? escapeHtml(item.contractCode || "Còn hiệu lực") : "Không có hợp đồng khung phù hợp"}</td><td class="plain-state">${item.framework ? "Lập PO theo hợp đồng" : "Gom vào RFQ"}</td><td>${escapeHtml(request.status)}</td></tr>`)).join("") || `<tr><td class="empty-state" colspan="5">Chưa có phiếu được tiếp nhận.</td></tr>`;
 }
 
 function renderEligibleLines() {
   const target = byId("eligibleRequisitions");
   if (!target) return;
   const candidates = state.requisitions.flatMap((request) => request.status === "Đã tiếp nhận" ? request.items.filter((item) => !item.framework && !item.rfqCode).map((item) => ({ request, item })) : []);
-  target.innerHTML = candidates.length ? candidates.map(({ request, item }) => `<tr><td><input class="request-line-select" type="checkbox" value="${escapeHtml(request.code + "|" + item.id)}" aria-label="Chọn " ></td><td>${escapeHtml(request.code)}<br><span class="muted">${escapeHtml(item.id)}</span></td><td>${escapeHtml(item.category)}<br><b>${escapeHtml(item.item)}</b><br><span class="muted">${escapeHtml(item.specification)}</span></td><td>${escapeHtml(item.unit)} · ${Number(item.quantity)}</td><td>Chưa có</td><td class="plain-state">Đủ điều kiện gom</td></tr>`).join("") : `<tr><td class="empty-state" colspan="6">Không có dòng PYC đủ điều kiện gom vào RFQ.</td></tr>`;
+  target.innerHTML = candidates.length ? candidates.map(({ request, item }) => `<tr><td><input class="request-line-select" type="checkbox" value="${escapeHtml(request.code + "|" + item.id)}" aria-label="Chọn " ></td><td>${escapeHtml(request.code)}<br><span class="muted">${escapeHtml(item.id)}</span></td><td>${escapeHtml(item.category)}<br><b>${escapeHtml(item.item)}</b><br><span class="muted">${escapeHtml(item.specification)}</span></td><td>${escapeHtml(item.unit)} - ${Number(item.quantity)}</td><td>Chưa có</td><td class="plain-state">Đủ điều kiện gom</td></tr>`).join("") : `<tr><td class="empty-state" colspan="6">Không có dòng PYC đủ điều kiện gom vào RFQ.</td></tr>`;
   target.querySelectorAll(".request-line-select").forEach((checkbox) => {
     const [code, id] = checkbox.value.split("|");
     checkbox.setAttribute("aria-label", "Chọn " + code + " dòng " + id + " để gom vào RFQ");
@@ -197,7 +189,7 @@ function renderEligibleLines() {
 function renderRfqs() {
   const table = byId("rfqTable");
   if (!table) return;
-  table.innerHTML = state.rfqs.length ? state.rfqs.map((rfq) => `<tr><td><b>${escapeHtml(rfq.code)}</b><br><span class="muted">${escapeHtml(rfq.dossierName || "Chưa có hồ sơ")}</span></td><td>${escapeHtml(rfq.period)}<br>${escapeHtml(rfq.currency)}</td><td>${rfq.lines.map((line) => escapeHtml(line.item) + " · " + Number(line.quantity) + " " + escapeHtml(line.unit)).join("<br>")}</td><td>${[...new Set(rfq.lines.map((line) => line.source))].map(escapeHtml).join("<br>") || "Chưa liên kết PYC"}</td><td>${rfq.currentVersion ? "Lần " + rfq.currentVersion : "Chưa phát hành"}<br><span class="muted">${rfq.versions.length} phiên bản lưu</span></td><td>${dateText(rfq.deadline)}</td><td class="plain-state">${escapeHtml(rfq.status)}</td><td class="table-actions">${rfq.status === "Bản nháp" || rfq.status === "Đang chào giá" ? `<button type="button" data-action="new-dossier" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">${rfq.currentVersion ? "Sửa / phát hành lại" : "Tạo hồ sơ"}</button>` : ""}${rfq.dossierDraft ? `<button type="button" data-action="issue-dossier" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">Phát hành hồ sơ</button>` : ""}${rfq.status === "Đang chào giá" ? `<button type="button" data-action="close-rfq" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">Đóng RFQ</button>` : ""}${["Bản nháp", "Đang chào giá"].includes(rfq.status) ? `<button type="button" data-action="cancel-rfq" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">Hủy RFQ</button>` : ""}</td></tr>`).join("") : `<tr><td class="empty-state" colspan="8">Chưa có yêu cầu báo giá.</td></tr>`;
+  table.innerHTML = state.rfqs.length ? state.rfqs.map((rfq) => `<tr><td><b>${escapeHtml(rfq.code)}</b><br><span class="muted">${escapeHtml(rfq.dossierName || "Chưa có hồ sơ")}</span></td><td>${escapeHtml(rfq.period)}<br>${escapeHtml(rfq.currency)}</td><td>${rfq.lines.map((line) => escapeHtml(line.item) + " - " + Number(line.quantity) + " " + escapeHtml(line.unit)).join("<br>")}</td><td>${[...new Set(rfq.lines.map((line) => line.source))].map(escapeHtml).join("<br>") || "Chưa liên kết PYC"}</td><td>${rfq.currentVersion ? "Lần " + rfq.currentVersion : "Chưa phát hành"}<br><span class="muted">${rfq.versions.length} phiên bản lưu</span></td><td>${dateText(rfq.deadline)}</td><td class="plain-state">${escapeHtml(rfq.status)}</td><td class="table-actions">${rfq.status === "Bản nháp" || rfq.status === "Đang chào giá" ? `<button type="button" data-action="new-dossier" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">${rfq.currentVersion ? "Sửa / phát hành lại" : "Tạo hồ sơ"}</button>` : ""}${rfq.dossierDraft ? `<button type="button" data-action="issue-dossier" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">Phát hành hồ sơ</button>` : ""}${rfq.status === "Đang chào giá" ? `<button type="button" data-action="close-rfq" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">Đóng RFQ</button>` : ""}${["Bản nháp", "Đang chào giá"].includes(rfq.status) ? `<button type="button" data-action="cancel-rfq" data-id="${escapeHtml(rfq.code)}" data-requires-role="Bộ phận Mua sắm">Hủy RFQ</button>` : ""}</td></tr>`).join("") : `<tr><td class="empty-state" colspan="8">Chưa có yêu cầu báo giá.</td></tr>`;
   renderEligibleLines();
 }
 
@@ -292,9 +284,9 @@ function renderAnalysis() {
     const line = lineById(rfq, recommendation.lineId);
     const quote = recordByCode(state.quotations, recommendation.quoteCode);
     const criteria = (recommendation.breakdown || []).map((criterion) => `${escapeHtml(criterion.name)} ${Number(criterion.score).toFixed(1)} × ${Number(criterion.weight)}%`).join("; ");
-    return `<li><b>${escapeHtml(line ? line.item : recommendation.lineId)}:</b> ${quote ? escapeHtml(quote.supplier) + " · " + Number(recommendation.score).toFixed(1) + "/100" : "Không có nhà cung cấp phù hợp"} — ${escapeHtml(recommendation.reason)}${criteria ? `<br><span class="muted">${criteria}</span>` : ""}</li>`;
+    return `<li><b>${escapeHtml(line ? line.item : recommendation.lineId)}:</b> ${quote ? escapeHtml(quote.supplier) + " - " + Number(recommendation.score).toFixed(1) + "/100" : "Không có nhà cung cấp phù hợp"} — ${escapeHtml(recommendation.reason)}${criteria ? `<br><span class="muted">${criteria}</span>` : ""}</li>`;
   }).join("");
-  panel.innerHTML = `<h2>Kết quả hỗ trợ từ IA · ${escapeHtml(analysis.at)}</h2><p>Đã kiểm tra yêu cầu kỹ thuật, số lượng và đơn vị tính trước khi xếp hạng. Báo giá vượt dự toán được giữ lại để người mua sắm xem xét.</p><ul class="check-list">${recommendations}</ul><p class="muted">IA không chọn thay Bộ phận mua sắm và không tự phê duyệt.</p>`;
+  panel.innerHTML = `<h2>Kết quả hỗ trợ từ IA - ${escapeHtml(analysis.at)}</h2><p>Đã kiểm tra yêu cầu kỹ thuật, số lượng và đơn vị tính trước khi xếp hạng. Báo giá vượt dự toán được giữ lại để người mua sắm xem xét.</p><ul class="check-list">${recommendations}</ul><p class="muted">IA không chọn thay Bộ phận mua sắm và không tự phê duyệt.</p>`;
 }
 
 function renderProposal() {
@@ -307,21 +299,21 @@ function renderProposal() {
     return;
   }
   const rfq = recordByCode(state.rfqs, proposal.rfqCode);
-  byId("proposalStatus").textContent = "Mã " + proposal.code + " · " + proposal.status;
+  byId("proposalStatus").textContent = "Mã " + proposal.code + " - " + proposal.status;
   const editable = ["Bản nháp", "Trả về"].includes(proposal.status) && activeRole === "Bộ phận Mua sắm";
   target.innerHTML = proposal.items.map((item) => {
     const line = lineById(rfq, item.lineId);
     const analysis = state.analyses[proposal.rfqCode];
     const suggestion = analysis && analysis.recommendations.find((entry) => entry.lineId === item.lineId);
     const recommendedQuote = suggestion && recordByCode(state.quotations, suggestion.quoteCode);
-    const options = validQuotes(rfq).filter((quote) => quote.details.some((detail) => detail.lineId === item.lineId && detail.specificationMatch)).map((quote) => `<option value="${escapeHtml(quote.code)}" ${quote.code === item.selectedQuote ? "selected" : ""}>${escapeHtml(quote.supplier)} · ${escapeHtml(quote.code)}</option>`).join("");
+    const options = validQuotes(rfq).filter((quote) => quote.details.some((detail) => detail.lineId === item.lineId && detail.specificationMatch)).map((quote) => `<option value="${escapeHtml(quote.code)}" ${quote.code === item.selectedQuote ? "selected" : ""}>${escapeHtml(quote.supplier)} - ${escapeHtml(quote.code)}</option>`).join("");
     const selectedQuote = recordByCode(state.quotations, item.selectedQuote);
     const selectedDetail = selectedQuote && selectedQuote.details.find((detail) => detail.lineId === item.lineId);
-    return `<tr data-proposal-line="${escapeHtml(item.lineId)}"><td>${escapeHtml(line ? line.category : "")}<br><b>${escapeHtml(line ? line.item : item.lineId)}</b></td><td>${recommendedQuote ? escapeHtml(recommendedQuote.supplier) + " · " + Number(suggestion.score) + "/100" : "Không có đề xuất đạt yêu cầu"}</td><td><select class="proposal-supplier" aria-label="Nhà cung cấp được chọn" ${editable ? "" : "disabled"}><option value="">Chọn báo giá</option>${options}</select><span class="muted">${selectedQuote ? escapeHtml(selectedQuote.supplier) : ""}</span></td><td class="num">${selectedDetail ? money(selectedDetail.unitPrice, rfq.currency) : "—"}</td><td><textarea class="proposal-reason" rows="2" aria-label="Căn cứ lựa chọn" ${editable ? "" : "disabled"}>${escapeHtml(item.reason)}</textarea></td><td><select class="proposal-commitment" aria-label="Hình thức cam kết" ${editable ? "" : "disabled"}><option value="">Chọn hình thức</option><option value="Lập hợp đồng" ${item.commitment === "Lập hợp đồng" ? "selected" : ""}>Lập hợp đồng</option><option value="Không lập hợp đồng" ${item.commitment === "Không lập hợp đồng" ? "selected" : ""}>Không lập hợp đồng</option></select></td><td><textarea class="proposal-change-reason" rows="2" aria-label="Lý do đổi nhà cung cấp" ${editable ? "" : "disabled"}>${escapeHtml(item.changeReason)}</textarea></td></tr>`;
+    return `<tr data-proposal-line="${escapeHtml(item.lineId)}"><td>${escapeHtml(line ? line.category : "")}<br><b>${escapeHtml(line ? line.item : item.lineId)}</b></td><td>${recommendedQuote ? escapeHtml(recommendedQuote.supplier) + " - " + Number(suggestion.score) + "/100" : "Không có đề xuất đạt yêu cầu"}</td><td><select class="proposal-supplier" aria-label="Nhà cung cấp được chọn" ${editable ? "" : "disabled"}><option value="">Chọn báo giá</option>${options}</select><span class="muted">${selectedQuote ? escapeHtml(selectedQuote.supplier) : ""}</span></td><td class="num">${selectedDetail ? money(selectedDetail.unitPrice, rfq.currency) : "—"}</td><td><textarea class="proposal-reason" rows="2" aria-label="Căn cứ lựa chọn" ${editable ? "" : "disabled"}>${escapeHtml(item.reason)}</textarea></td><td><select class="proposal-commitment" aria-label="Hình thức cam kết" ${editable ? "" : "disabled"}><option value="">Chọn hình thức</option><option value="Lập hợp đồng" ${item.commitment === "Lập hợp đồng" ? "selected" : ""}>Lập hợp đồng</option><option value="Không lập hợp đồng" ${item.commitment === "Không lập hợp đồng" ? "selected" : ""}>Không lập hợp đồng</option></select></td><td><textarea class="proposal-change-reason" rows="2" aria-label="Lý do đổi nhà cung cấp" ${editable ? "" : "disabled"}>${escapeHtml(item.changeReason)}</textarea></td></tr>`;
   }).join("");
   byId("proposalJustification").value = proposal.justification || "";
   byId("proposalJustification").disabled = !editable;
-  byId("proposalHistory").innerHTML = proposal.history.length ? proposal.history.map((entry) => `<li>${escapeHtml(entry.at)} · ${escapeHtml(entry.actor)} · ${escapeHtml(entry.decision)}${entry.comments ? " — " + escapeHtml(entry.comments) : ""}</li>`).join("") : "<li>Chưa có quyết định được ghi nhận.</li>";
+  byId("proposalHistory").innerHTML = proposal.history.length ? proposal.history.map((entry) => `<li>${escapeHtml(entry.at)} - ${escapeHtml(entry.actor)} - ${escapeHtml(entry.decision)}${entry.comments ? " — " + escapeHtml(entry.comments) : ""}</li>`).join("") : "<li>Chưa có quyết định được ghi nhận.</li>";
   updateRoleControls();
 }
 
@@ -331,8 +323,11 @@ function renderContracts() {
   target.innerHTML = state.contracts.map((contract) => {
     const activate = contract.status !== "Đang hiệu lực" && state.orders.some((order) => order.contractCode === contract.code && order.status === "Đã duyệt");
     const sourceProposal = contract.proposalCode ? "Đề xuất " + contract.proposalCode : "Hợp đồng khung";
-    return `<tr><td><b>${escapeHtml(contract.code)}</b><br>${escapeHtml(contract.name)}</td><td>${escapeHtml(contract.supplier)}</td><td>${escapeHtml(contract.type)}<br><span class="muted">${escapeHtml(sourceProposal)}</span></td><td>${dateText(contract.startDate)} – ${dateText(contract.endDate)}</td><td class="num">${money(contract.value)}</td><td class="num">${money(contract.usedValue)}</td><td class="plain-state">${escapeHtml(contract.status)}</td><td class="table-actions">${contract.status === "Bản nháp" ? `<button type="button" data-action="start-negotiation" data-id="${escapeHtml(contract.code)}" data-requires-role="Bộ phận Mua sắm">Bắt đầu đàm phán</button>` : ""}${contract.status === "Đang đàm phán" ? `<button type="button" data-action="negotiation-result" data-id="${escapeHtml(contract.code)}" data-result="Thành công" data-requires-role="Bộ phận Mua sắm">Ghi nhận thành công</button><button type="button" data-action="negotiation-result" data-id="${escapeHtml(contract.code)}" data-result="Không thành công" data-requires-role="Bộ phận Mua sắm">Ghi nhận không thành công</button>` : ""}${contract.status === "Chờ hoàn thiện hồ sơ" ? `<button type="button" data-action="finalize-contract" data-id="${escapeHtml(contract.code)}" data-requires-role="Bộ phận Mua sắm">Ghi nhận hồ sơ đã ký</button>` : ""}${activate ? `<button type="button" data-action="activate-contract" data-id="${escapeHtml(contract.code)}" data-requires-role="Bộ phận Mua sắm">Kích hoạt hợp đồng</button>` : ""}</td></tr>`;
-  }).join("") || `<tr><td class="empty-state" colspan="8">Chưa có hợp đồng.</td></tr>`;
+    const documentLabel = contract.documentName
+      ? `<strong>${escapeHtml(contract.documentName)}</strong><br><span class="muted">Bản hợp đồng đã ký${contract.signedDate ? " - ký ngày " + dateText(contract.signedDate) : ""}</span>`
+      : `<span class="muted">Chưa đính kèm</span>`;
+    return `<tr><td><b>${escapeHtml(contract.code)}</b><br>${escapeHtml(contract.name)}</td><td>${escapeHtml(contract.supplier)}</td><td>${escapeHtml(contract.type)}<br><span class="muted">${escapeHtml(sourceProposal)}</span></td><td>${dateText(contract.startDate)} – ${dateText(contract.endDate)}</td><td class="num">${money(contract.value)}</td><td class="num">${money(contract.usedValue)}</td><td>${documentLabel}</td><td class="plain-state">${escapeHtml(contract.status)}</td><td class="table-actions">${contract.status === "Bản nháp" ? `<button type="button" data-action="start-negotiation" data-id="${escapeHtml(contract.code)}" data-requires-role="Bộ phận Mua sắm">Bắt đầu đàm phán</button>` : ""}${contract.status === "Đang đàm phán" ? `<button type="button" data-action="negotiation-result" data-id="${escapeHtml(contract.code)}" data-result="Thành công" data-requires-role="Bộ phận Mua sắm">Ghi nhận thành công</button><button type="button" data-action="negotiation-result" data-id="${escapeHtml(contract.code)}" data-result="Không thành công" data-requires-role="Bộ phận Mua sắm">Ghi nhận không thành công</button>` : ""}${contract.status === "Chờ hoàn thiện hồ sơ" ? `<button type="button" data-action="finalize-contract" data-id="${escapeHtml(contract.code)}" data-requires-role="Bộ phận Mua sắm">Hoàn thiện hồ sơ</button>` : ""}${activate ? `<button type="button" data-action="activate-contract" data-id="${escapeHtml(contract.code)}" data-requires-role="Bộ phận Mua sắm">Kích hoạt hợp đồng</button>` : ""}</td></tr>`;
+  }).join("") || `<tr><td class="empty-state" colspan="9">Chưa có hợp đồng.</td></tr>`;
 }
 
 function budgetCheck(order) {
@@ -387,7 +382,7 @@ function renderOrders() {
     const lastCheck = order.checks[order.checks.length - 1];
     const preTax = order.lines.reduce((sum, line) => sum + amountForLine(line), 0);
     const tax = order.lines.reduce((sum, line) => sum + amountForLine(line) * Number(line.vat || 0) / 100, 0);
-    const lines = order.lines.map((line) => escapeHtml(line.item) + " · " + Number(line.quantity) + " " + escapeHtml(line.unit) + "<br><span class=\"muted\">" + escapeHtml(line.costCenter) + " · " + escapeHtml(line.sourceRef || "") + "</span>").join("<br>");
+    const lines = order.lines.map((line) => escapeHtml(line.item) + " - " + Number(line.quantity) + " " + escapeHtml(line.unit) + "<br><span class=\"muted\">" + escapeHtml(line.costCenter) + " - " + escapeHtml(line.sourceRef || "") + "</span>").join("<br>");
     const actions = [];
     if (["Bản nháp", "Vượt ngân sách", "Trả về chỉnh sửa"].includes(order.status)) actions.push(`<button type="button" data-action="edit-po" data-id="${escapeHtml(order.code)}" data-requires-role="Bộ phận Mua sắm">Điều chỉnh</button>`);
     if (["Bản nháp", "Vượt ngân sách", "Trả về chỉnh sửa"].includes(order.status)) actions.push(`<button type="button" data-action="check-po" data-id="${escapeHtml(order.code)}" data-requires-role="Bộ phận Mua sắm">Kiểm tra lại</button>`);
@@ -404,7 +399,7 @@ function renderBudgetSummary() {
   const recent = state.orders.filter((order) => order.checks.length).slice(-3).reverse();
   details.innerHTML = recent.map((order) => {
     const result = order.checks[order.checks.length - 1];
-    return `<div class="ia-fact"><b>${escapeHtml(order.code)} · ${escapeHtml(result.at)} · ${escapeHtml(result.result)}</b><ul class="check-list">${result.details.map((detail) => `<li>${escapeHtml(detail)}</li>`).join("")}</ul></div>`;
+    return `<div class="ia-fact"><b>${escapeHtml(order.code)} - ${escapeHtml(result.at)} - ${escapeHtml(result.result)}</b><ul class="check-list">${result.details.map((detail) => `<li>${escapeHtml(detail)}</li>`).join("")}</ul></div>`;
   }).join("");
   summary.textContent = recent.length ? "Đã lưu " + recent.length + " kết quả kiểm tra gần nhất. PO vượt hạn mức không thể gửi xét duyệt." : "Kết quả kiểm tra sẽ hiển thị sau khi lưu hoặc chạy kiểm tra lại.";
 }
@@ -426,16 +421,7 @@ function renderPoApprovals() {
     return `<tr><td><b>${escapeHtml(order.code)}</b></td><td>${escapeHtml(order.supplier)}</td><td>${escapeHtml(order.contractCode || order.source)}</td><td class="num">${money(totalForOrder(order))}</td><td class="plain-state">${lastCheck ? escapeHtml(lastCheck.result) : "Chưa kiểm tra"}</td><td class="plain-state">${escapeHtml(order.status)}</td><td class="table-actions">${actions}</td></tr>`;
   }).join("") || `<tr><td class="empty-state" colspan="7">Chưa có PO chờ xử lý ở chặng này.</td></tr>`;
   const history = state.orders.flatMap((order) => order.history.map((entry) => ({ ...entry, orderCode: order.code })));
-  byId("poApprovalHistory").innerHTML = history.length ? history.map((entry) => `<li>${escapeHtml(entry.at)} · ${escapeHtml(entry.orderCode)} · ${escapeHtml(entry.actor)} · ${escapeHtml(entry.decision)}${entry.comments ? " — " + escapeHtml(entry.comments) : ""}</li>`).join("") : "<li>Chưa có quyết định phê duyệt.</li>";
-}
-
-function renderReceipts() {
-  const target = byId("receiptTable");
-  if (!target) return;
-  target.innerHTML = state.receipts.map((receipt) => {
-    const order = recordByCode(state.orders, receipt.orderCode);
-    return `<tr><td><b>${escapeHtml(receipt.code)}</b></td><td>${escapeHtml(receipt.orderCode)}</td><td>${escapeHtml(order ? order.supplier : "—")}</td><td>${dateText(receipt.date)}</td><td class="num">${Number(receipt.received)}</td><td class="num">${Number(receipt.accepted)} / ${Number(receipt.rejected)}</td><td class="plain-state">${escapeHtml(receipt.status)}</td><td>${escapeHtml(receipt.note || "—")}</td></tr>`;
-  }).join("") || `<tr><td class="empty-state" colspan="8">Chưa có phiếu nhận hàng.</td></tr>`;
+  byId("poApprovalHistory").innerHTML = history.length ? history.map((entry) => `<li>${escapeHtml(entry.at)} - ${escapeHtml(entry.orderCode)} - ${escapeHtml(entry.actor)} - ${escapeHtml(entry.decision)}${entry.comments ? " — " + escapeHtml(entry.comments) : ""}</li>`).join("") : "<li>Chưa có quyết định phê duyệt.</li>";
 }
 
 function renderOverview() {
@@ -443,7 +429,6 @@ function renderOverview() {
   byId("metricRequests").textContent = String(state.requisitions.filter((item) => ["Bản nháp", "Chờ phê duyệt", "Trả về chỉnh sửa"].includes(item.status)).length).padStart(2, "0");
   byId("metricRfqs").textContent = String(state.rfqs.filter((item) => item.status === "Đang chào giá").length).padStart(2, "0");
   byId("metricOrders").textContent = String(state.orders.filter((item) => ["Vượt ngân sách", "Chờ phê duyệt", "Đã duyệt"].includes(item.status)).length).padStart(2, "0");
-  byId("metricReceipts").textContent = String(state.receipts.length).padStart(2, "0");
   const tasks = [];
   if (state.requisitions.some((item) => item.status === "Chờ phê duyệt")) tasks.push(["Phiếu yêu cầu", "Xét duyệt PYC đang chờ", "Cấp phê duyệt", "requests"]);
   if (state.requisitions.some((item) => item.status === "Đã duyệt")) tasks.push(["Phiếu yêu cầu", "Tiếp nhận PYC đã duyệt", "Bộ phận Mua sắm", "requests"]);
@@ -464,7 +449,6 @@ function renderAll() {
   renderContracts();
   renderOrders();
   renderPoApprovals();
-  renderReceipts();
   updateRoleControls();
 }
 
@@ -494,7 +478,7 @@ function requestForm(request) {
 }
 
 function rfqForm() {
-  const lines = pendingGroupedLines.map(({ request, item }) => `${request.code} · ${item.item}`);
+  const lines = pendingGroupedLines.map(({ request, item }) => `${request.code} - ${item.item}`);
   return `
     <input type="hidden" name="sourceLines" value="${escapeHtml(pendingGroupedLines.map(({ request, item }) => request.code + "|" + item.id).join(","))}" />
     <div class="content-grid">
@@ -530,7 +514,7 @@ function newContractForm() {
   if (!eligible.length) return "";
   return `
     <div class="content-grid">
-      <div class="field full"><label for="contractProposal">Đề xuất NCC đã duyệt *</label><select id="contractProposal" name="proposalCode" required>${eligible.map((proposal) => `<option value="${escapeHtml(proposal.code)}">${escapeHtml(proposal.code)} · ${escapeHtml(proposal.rfqCode)}</option>`).join("")}</select></div>
+      <div class="field full"><label for="contractProposal">Đề xuất NCC đã duyệt *</label><select id="contractProposal" name="proposalCode" required>${eligible.map((proposal) => `<option value="${escapeHtml(proposal.code)}">${escapeHtml(proposal.code)} - ${escapeHtml(proposal.rfqCode)}</option>`).join("")}</select></div>
       <div class="field"><label for="contractCode">Mã hợp đồng *</label><input id="contractCode" name="code" required value="HD-2026-${String(32 + state.contracts.length).padStart(3, "0")}" /></div>
       <div class="field"><label for="contractName">Tên hợp đồng *</label><input id="contractName" name="name" required /></div>
       <div class="field"><label for="contractType">Loại hợp đồng *</label><select id="contractType" name="type"><option>Hợp đồng mua sắm</option><option>Hợp đồng khung</option></select></div>
@@ -545,8 +529,8 @@ function orderForm(order) {
   const approvedProposals = state.proposals.filter((proposal) => proposal.status === "Đã duyệt");
   if (!order && !contracts.length && !approvedProposals.length) return "";
   const choices = [
-    ...contracts.map((contract) => `<option value="contract|${escapeHtml(contract.code)}">${escapeHtml(contract.code)} · ${escapeHtml(contract.supplier)} · ${escapeHtml(contract.status)}</option>`),
-    ...approvedProposals.map((proposal) => `<option value="proposal|${escapeHtml(proposal.code)}">${escapeHtml(proposal.code)} · Báo giá đã duyệt</option>`)
+    ...contracts.map((contract) => `<option value="contract|${escapeHtml(contract.code)}">${escapeHtml(contract.code)} - ${escapeHtml(contract.supplier)} - ${escapeHtml(contract.status)}</option>`),
+    ...approvedProposals.map((proposal) => `<option value="proposal|${escapeHtml(proposal.code)}">${escapeHtml(proposal.code)} - Báo giá đã duyệt</option>`)
   ].join("");
   const line = order ? order.lines[0] : {};
   return `
@@ -560,7 +544,7 @@ function orderForm(order) {
       <div class="field"><label for="poUnitPrice">Đơn giá theo nguồn *</label><input id="poUnitPrice" name="unitPrice" type="number" readonly value="${escapeHtml(line.unitPrice || "")}" /><small class="field-help">Không chỉnh sửa đơn giá tại PO.</small></div>
       <div class="field"><label for="poVat">Thuế suất VAT (%)</label><input id="poVat" name="vat" type="number" readonly value="${escapeHtml(line.vat == null ? 10 : line.vat)}" /></div>
       <div class="field"><label for="poCostCenter">Đơn vị chịu phí *</label><input id="poCostCenter" name="costCenter" required value="${escapeHtml(line.costCenter || "")}" /><div class="form-error" data-error="costCenter"></div></div>
-      <div class="field"><label for="poBudget">Ngân sách phân bổ *</label><select id="poBudget" name="budgetCode" required><option value="">Chọn ngân sách</option>${state.budgets.map((budget) => `<option value="${escapeHtml(budget.code)}" ${line.budgetCode === budget.code ? "selected" : ""}>${escapeHtml(budget.code)} · ${escapeHtml(budget.status)} · ${escapeHtml(budget.periodStatus)}</option>`).join("")}</select><div class="form-error" data-error="budgetCode"></div></div>
+      <div class="field"><label for="poBudget">Ngân sách phân bổ *</label><select id="poBudget" name="budgetCode" required><option value="">Chọn ngân sách</option>${state.budgets.map((budget) => `<option value="${escapeHtml(budget.code)}" ${line.budgetCode === budget.code ? "selected" : ""}>${escapeHtml(budget.code)} - ${escapeHtml(budget.status)} - ${escapeHtml(budget.periodStatus)}</option>`).join("")}</select><div class="form-error" data-error="budgetCode"></div></div>
       <div class="field"><label for="poLocation">Địa điểm giao hàng *</label><input id="poLocation" name="location" required value="${escapeHtml(line.location || "")}" /><div class="form-error" data-error="location"></div></div>
       <div class="field"><label for="poDeliveryDate">Ngày giao yêu cầu *</label><input id="poDeliveryDate" name="deliveryDate" type="date" required value="${escapeHtml(line.deliveryDate || "")}" /><div class="form-error" data-error="deliveryDate"></div></div>
       <div class="field full"><label for="poTerms">Điều khoản lấy từ hợp đồng/báo giá</label><textarea id="poTerms" name="terms" rows="2" readonly>${escapeHtml(order ? order.terms || "" : "")}</textarea></div>
@@ -570,7 +554,11 @@ function orderForm(order) {
 function validateForm(form) {
   const errors = {};
   form.querySelectorAll("[required]").forEach((field) => {
-    if (!String(field.value || "").trim()) errors[field.name] = "Vui lòng nhập thông tin này.";
+    if (field.type === "file") {
+      if (!field.files || !field.files.length) errors[field.name] = "Vui lòng đính kèm tệp hợp đồng.";
+    } else if (!String(field.value || "").trim()) {
+      errors[field.name] = "Vui lòng nhập thông tin này.";
+    }
   });
   form.querySelectorAll('input[type="number"]').forEach((field) => {
     if (field.value === "") return;
@@ -590,10 +578,13 @@ function validateForm(form) {
   if (action === "proposal-decision" && !String(new FormData(form).get("comments") || "").trim()) errors.comments = "Vui lòng nhập ý kiến hoặc lý do.";
   if (action === "po-decision" && !String(new FormData(form).get("comments") || "").trim()) errors.comments = "Vui lòng nhập ý kiến hoặc lý do.";
   if (action === "negotiation-failed" && !String(new FormData(form).get("comments") || "").trim()) errors.comments = "Vui lòng nhập lý do đàm phán không thành công.";
-  if (action === "receipt") {
+  if (action === "contract-file") {
     const data = new FormData(form);
-    if (Number(data.get("received")) !== Number(data.get("accepted")) + Number(data.get("rejected"))) errors.received = "Số thực nhận phải bằng số được nghiệm thu cộng số không được nghiệm thu.";
-    if (Number(data.get("accepted")) + Number(data.get("rejected")) > Number(data.get("ordered"))) errors.accepted = "Tổng số được và không được nghiệm thu không thể vượt số lượng PO còn lại.";
+    const document = data.get("document");
+    if (document && document.name) {
+      if (!/\.(pdf|doc|docx)$/i.test(document.name)) errors.document = "Chỉ chấp nhận tệp PDF, DOC hoặc DOCX.";
+      else if (document.size > 10 * 1024 * 1024) errors.document = "Tệp hợp đồng không được vượt quá 10 MB.";
+    }
   }
   return errors;
 }
@@ -834,7 +825,7 @@ function createContract(data) {
     code: String(data.get("code")).trim(), name: String(data.get("name")).trim(), supplier: quote.supplier,
     type: String(data.get("type")), status: "Bản nháp", startDate: String(data.get("startDate")), endDate: String(data.get("endDate")),
     value, usedValue: 0, usedQuantity: 0, proposalCode: proposal.code, items: contractItems,
-    documentName: "", negotiationReason: ""
+    documentName: "", documentType: "", documentStoragePath: "", signedDate: "", negotiationReason: ""
   };
   if (new Date(contract.endDate) <= new Date(contract.startDate)) {
     showToast("Ngày hết hạn phải sau ngày hiệu lực.");
@@ -958,29 +949,6 @@ function decideOrder(order, decision, comments) {
   showToast("Đã cập nhật " + order.code + ": " + result + ".");
 }
 
-function createReceipt(data) {
-  const order = recordByCode(state.orders, data.get("orderCode"));
-  if (!order || order.status !== "Đã phát hành") {
-    showToast("Chỉ lập phiếu nhận cho PO đã phát hành.");
-    return false;
-  }
-  const received = Number(data.get("received"));
-  const accepted = Number(data.get("accepted"));
-  const rejected = Number(data.get("rejected"));
-  const remaining = remainingReceiptQuantity(order);
-  if (received !== accepted + rejected || received > remaining || received <= 0) {
-    showToast("Số lượng nhận phải khớp với kết quả nghiệm thu và không vượt số PO còn lại.");
-    return false;
-  }
-  const receipt = {
-    code: nextCode(state.receipts, "GRN"), orderCode: order.code, date: String(data.get("date")),
-    received, accepted, rejected, note: String(data.get("note") || "").trim(),
-    status: rejected > 0 ? "Nghiệm thu một phần" : "Đã nghiệm thu"
-  };
-  state.receipts.unshift(receipt);
-  return true;
-}
-
 function handleFormSubmit(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -1038,6 +1006,9 @@ function handleFormSubmit(event) {
     if (!contract || contract.status !== "Chờ hoàn thiện hồ sơ" || !document || !document.name) success = false;
     else {
       contract.documentName = document.name;
+      contract.documentType = "Bản hợp đồng đã ký";
+      contract.signedDate = String(data.get("signedDate"));
+      contract.documentStoragePath = "demo://contracts/" + document.name;
       contract.status = "Chờ kích hoạt";
       appendHistory(contract, "Hồ sơ hợp đồng đã ký được lưu", document.name);
     }
@@ -1052,7 +1023,6 @@ function handleFormSubmit(event) {
       return;
     }
   }
-  if (action === "receipt") success = createReceipt(data);
   if (!success) {
     showToast("Không thể hoàn tất thao tác. Kiểm tra trạng thái và dữ liệu được yêu cầu.");
     return;
@@ -1065,7 +1035,6 @@ function handleFormSubmit(event) {
   if (action === "contract") showToast("Đã tạo hồ sơ hợp đồng dạng nháp.");
   if (action === "contract-file") showToast("Đã lưu hồ sơ hợp đồng đã ký; hợp đồng chờ kích hoạt sau khi PO đầu tiên được duyệt.");
   if (action === "order") showToast("Đã lưu PO và tự động kiểm tra ngân sách.");
-  if (action === "receipt") showToast("Đã lưu phiếu nhận hàng và kết quả nghiệm thu.");
   if (action === "request-decision") showToast("Đã ghi nhận quyết định PYC.");
 }
 
@@ -1188,7 +1157,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   const destination = event.target.closest("[data-go]");
   if (destination && destination.dataset.go) {
-    const destinations = { requests: "phieu-yeu-cau.html", rfq: "ho-so-chao-gia.html", quotations: "danh-gia-ncc.html", proposals: "de-xuat-ncc.html", contracts: "hop-dong.html", orders: "don-dat-hang.html", "po-approval": "phe-duyet-po.html", receipts: "nhan-hang-nghiem-thu.html" };
+    const destinations = { requests: "phieu-yeu-cau.html", rfq: "ho-so-chao-gia.html", quotations: "danh-gia-ncc.html", proposals: "de-xuat-ncc.html", contracts: "hop-dong.html", orders: "don-dat-hang.html", "po-approval": "phe-duyet-po.html" };
     if (destinations[destination.dataset.go]) window.location.href = destinations[destination.dataset.go];
     return;
   }
@@ -1200,9 +1169,9 @@ document.addEventListener("click", (event) => {
   if (action === "view-request") {
     const request = recordByCode(state.requisitions, id);
     if (!request) { showToast("Không tìm thấy phiếu yêu cầu."); return; }
-    const lines = request.items.map((item) => `<li><b>${escapeHtml(item.item)}</b> · ${Number(item.quantity)} ${escapeHtml(item.unit)} · ${money(amountForLine(item), request.currency)}<br>${escapeHtml(item.specification)}<br>Giao: ${dateText(item.deliveryDate)} · ${escapeHtml(item.location)}</li>`).join("");
-    const history = request.history.map((entry) => `<li>${escapeHtml(entry.at)} · ${escapeHtml(entry.actor)} · ${escapeHtml(entry.decision)}${entry.comments ? " — " + escapeHtml(entry.comments) : ""}</li>`).join("") || "<li>Chưa có lịch sử xử lý.</li>";
-    openDialog("Chi tiết " + request.code, `<dl class="detail-list"><div><dt>Kế hoạch</dt><dd>${escapeHtml(request.plan)} · ${escapeHtml(request.period)}</dd></div><div><dt>Đơn vị / người lập</dt><dd>${escapeHtml(request.department)} · ${escapeHtml(request.owner)}</dd></div><div><dt>Trạng thái</dt><dd>${escapeHtml(request.status)}</dd></div><div><dt>Giải trình</dt><dd>${escapeHtml(request.justification)}</dd></div></dl><h3>Các mặt hàng</h3><ul>${lines}</ul><h3>Lịch sử</h3><ol>${history}</ol>`, "view-only", "Đóng");
+    const lines = request.items.map((item) => `<li><b>${escapeHtml(item.item)}</b> - ${Number(item.quantity)} ${escapeHtml(item.unit)} - ${money(amountForLine(item), request.currency)}<br>${escapeHtml(item.specification)}<br>Giao: ${dateText(item.deliveryDate)} - ${escapeHtml(item.location)}</li>`).join("");
+    const history = request.history.map((entry) => `<li>${escapeHtml(entry.at)} - ${escapeHtml(entry.actor)} - ${escapeHtml(entry.decision)}${entry.comments ? " — " + escapeHtml(entry.comments) : ""}</li>`).join("") || "<li>Chưa có lịch sử xử lý.</li>";
+    openDialog("Chi tiết " + request.code, `<dl class="detail-list"><div><dt>Kế hoạch</dt><dd>${escapeHtml(request.plan)} - ${escapeHtml(request.period)}</dd></div><div><dt>Đơn vị / người lập</dt><dd>${escapeHtml(request.department)} - ${escapeHtml(request.owner)}</dd></div><div><dt>Trạng thái</dt><dd>${escapeHtml(request.status)}</dd></div><div><dt>Giải trình</dt><dd>${escapeHtml(request.justification)}</dd></div></dl><h3>Các mặt hàng</h3><ul>${lines}</ul><h3>Lịch sử</h3><ol>${history}</ol>`, "view-only", "Đóng");
     return;
   }
   if (action === "edit-request") { openRequestDialog(recordByCode(state.requisitions, id)); return; }
@@ -1323,7 +1292,14 @@ document.addEventListener("click", (event) => {
   if (action === "finalize-contract") {
     const contract = recordByCode(state.contracts, id);
     if (!contract || contract.status !== "Chờ hoàn thiện hồ sơ") { showToast("Hợp đồng chưa sẵn sàng hoàn thiện."); return; }
-    openDialog("Hoàn thiện hồ sơ hợp đồng đã ký", `<input type="hidden" name="code" value="${escapeHtml(id)}" /><div class="field"><label for="signedContract">Bản hợp đồng đã ký *</label><input id="signedContract" name="document" type="file" required /><div class="form-error" data-error="document"></div></div>`, "contract-file", "Lưu hồ sơ");
+    openDialog("Hoàn thiện hồ sơ hợp đồng đã ký",
+      `<input type="hidden" name="code" value="${escapeHtml(id)}" />
+       <div class="content-grid">
+         <div class="field"><label for="signedDate">Ngày ký hợp đồng *</label><input id="signedDate" name="signedDate" type="date" required /><div class="form-error" data-error="signedDate"></div></div>
+         <div class="field"><label for="signedContract">Bản hợp đồng đã ký *</label><input id="signedContract" name="document" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required /><div class="form-error" data-error="document"></div></div>
+         <div class="field full"><span class="hint">Chấp nhận PDF, DOC hoặc DOCX, dung lượng tối đa 10 MB.</span></div>
+       </div>`,
+      "contract-file", "Lưu hồ sơ");
     return;
   }
   if (action === "new-po") {
@@ -1364,9 +1340,9 @@ document.addEventListener("click", (event) => {
     const fields = `
       <input type="hidden" name="code" value="${escapeHtml(order.code)}" />
       <div class="content-grid">
-        <div class="field full"><label>Mặt hàng / đơn giá nguồn</label><input value="${escapeHtml(line.item)} · ${money(line.unitPrice)} (không thể sửa đơn giá)" readonly /></div>
+        <div class="field full"><label>Mặt hàng / đơn giá nguồn</label><input value="${escapeHtml(line.item)} - ${money(line.unitPrice)} (không thể sửa đơn giá)" readonly /></div>
         <div class="field"><label for="editQuantity">Số lượng *</label><input id="editQuantity" name="quantity" type="number" min="1" step="1" data-integer-step="true" value="${Number(line.quantity)}" required /><div class="form-error" data-error="quantity"></div></div>
-        <div class="field"><label for="editBudget">Ngân sách phân bổ *</label><select id="editBudget" name="budgetCode">${state.budgets.map((budget) => `<option value="${escapeHtml(budget.code)}" ${budget.code === line.budgetCode ? "selected" : ""}>${escapeHtml(budget.code)} · ${escapeHtml(budget.status)} · ${escapeHtml(budget.periodStatus)}</option>`).join("")}</select></div>
+        <div class="field"><label for="editBudget">Ngân sách phân bổ *</label><select id="editBudget" name="budgetCode">${state.budgets.map((budget) => `<option value="${escapeHtml(budget.code)}" ${budget.code === line.budgetCode ? "selected" : ""}>${escapeHtml(budget.code)} - ${escapeHtml(budget.status)} - ${escapeHtml(budget.periodStatus)}</option>`).join("")}</select></div>
         <div class="field"><label for="editCostCenter">Đơn vị chịu phí *</label><input id="editCostCenter" name="costCenter" value="${escapeHtml(line.costCenter)}" required /></div>
         <div class="field"><label for="editLocation">Địa điểm giao *</label><input id="editLocation" name="location" value="${escapeHtml(line.location)}" required /></div>
         <div class="field"><label for="editDeliveryDate">Ngày giao yêu cầu *</label><input id="editDeliveryDate" name="deliveryDate" type="date" value="${escapeHtml(line.deliveryDate)}" required /></div>
@@ -1407,19 +1383,6 @@ document.addEventListener("click", (event) => {
     }
     order.status = "Đã phát hành"; order.issuedAt = new Date().toLocaleString("vi-VN"); appendHistory(order, "Phát hành PO tới nhà cung cấp", "");
     persist(); renderAll(); showToast("Đã phát hành PO và ghi nhận thời điểm gửi."); return;
-  }
-  if (action === "new-receipt") {
-    const issuedOrders = state.orders.filter((order) => order.status === "Đã phát hành" && remainingReceiptQuantity(order) > 0);
-    if (!issuedOrders.length) { showToast("Chưa có PO đã phát hành để lập phiếu nhận."); return; }
-    const options = issuedOrders.map((order) => `<option value="${escapeHtml(order.code)}">${escapeHtml(order.code)} · ${escapeHtml(order.supplier)}</option>`).join("");
-    const fields = `<div class="content-grid"><div class="field full"><label for="receiptOrder">Đơn đặt hàng đã phát hành *</label><select id="receiptOrder" name="orderCode">${options}</select></div><div class="field"><label for="receiptDate">Ngày nhận hàng *</label><input id="receiptDate" name="date" type="date" required value="${new Date().toISOString().slice(0, 10)}" /></div><div class="field"><label for="receiptOrdered">Số lượng còn nhận theo PO</label><input id="receiptOrdered" name="ordered" type="number" step="1" readonly value="${remainingReceiptQuantity(issuedOrders[0])}" /></div><div class="field"><label for="receiptReceived">Số lượng thực nhận *</label><input id="receiptReceived" name="received" type="number" min="1" step="1" data-integer-step="true" required /></div><div class="field"><label for="receiptAccepted">Số lượng được nghiệm thu *</label><input id="receiptAccepted" name="accepted" type="number" min="0" step="1" data-integer-step="true" required /></div><div class="field"><label for="receiptRejected">Số lượng không được nghiệm thu *</label><input id="receiptRejected" name="rejected" type="number" min="0" step="1" data-integer-step="true" required value="0" /></div><div class="field full"><label for="receiptNote">Ghi chú nghiệm thu</label><textarea id="receiptNote" name="note" rows="3"></textarea></div><div class="field full"><div class="form-error" data-error="received"></div><div class="form-error" data-error="accepted"></div></div></div>`;
-    openDialog("Lập phiếu nhận hàng", fields, "receipt", "Lưu phiếu nhận");
-    const orderSelect = byId("receiptOrder");
-    orderSelect.addEventListener("change", () => {
-      const order = recordByCode(state.orders, orderSelect.value);
-      byId("receiptOrdered").value = order ? remainingReceiptQuantity(order) : "";
-    });
-    return;
   }
 });
 
